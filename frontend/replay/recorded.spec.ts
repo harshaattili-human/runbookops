@@ -46,6 +46,8 @@ test('recorded workflow works from a local file without HTTP requests', async ({
   await card.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Close source' })).toBeFocused();
+  await expect(page.getByText(/^Cited in answer · Lines /)).toBeVisible();
+  await expect(page.locator('.selected-line').first()).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('region', { name: 'Runbook source text' })).toBeFocused();
   await page.evaluate(() => document.fonts.ready);

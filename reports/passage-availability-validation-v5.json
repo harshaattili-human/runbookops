@@ -1,0 +1,418 @@
+{
+  "receipt": "reports/passage-validation-v5-baseline.json",
+  "receipt_sha256": "db9098dda34c56370eeab3ac21cfa2c322e4d9d4cf835654102a9cc1225495f4",
+  "split": "information-validation-v5",
+  "supported_requests": 10,
+  "cited_coverage": 6,
+  "any_single_returned_card": 8,
+  "cases": [
+    {
+      "id": "info-v5-validation-01-supported",
+      "expected_document": "api-timeouts",
+      "annotation": {
+        "start_line": 9,
+        "end_line": 9,
+        "quote": "- Compare connection and read timeout settings across the calling chain."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "api-timeouts:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-02-supported",
+      "expected_document": "auth-tokens",
+      "annotation": {
+        "start_line": 10,
+        "end_line": 10,
+        "quote": "- Compare expected issuer and audience with non-secret token metadata."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "auth-tokens:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "auth-tokens:4",
+          "lines": [
+            18,
+            19
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "auth-tokens:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-03-supported",
+      "expected_document": "database-locks",
+      "annotation": {
+        "start_line": 10,
+        "end_line": 10,
+        "quote": "- Identify the transaction age, affected tables, and query associated with the blocking session."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "database-locks:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "database-locks:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-04-supported",
+      "expected_document": "database-pool",
+      "annotation": {
+        "start_line": 15,
+        "end_line": 15,
+        "quote": "- Identify the slow query or leaked connection before proposing a larger pool."
+      },
+      "cited_coverage": false,
+      "covering_card_ranks": [
+        2
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "database-pool:4",
+          "lines": [
+            19,
+            20
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "database-pool:3",
+          "lines": [
+            14,
+            18
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "database-pool:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        },
+        {
+          "rank": 4,
+          "id": "database-pool:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-05-supported",
+      "expected_document": "kafka-lag",
+      "annotation": {
+        "start_line": 12,
+        "end_line": 12,
+        "quote": "- Compare the last committed offset with application processing evidence."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "kafka-lag:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "kafka-lag:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "kafka-lag:3",
+          "lines": [
+            14,
+            18
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-06-supported",
+      "expected_document": "memory-pressure",
+      "annotation": {
+        "start_line": 15,
+        "end_line": 15,
+        "quote": "- Propose a bounded workload or concurrency change before requesting more memory."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "memory-pressure:3",
+          "lines": [
+            14,
+            17
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "memory-pressure:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "memory-pressure:4",
+          "lines": [
+            18,
+            19
+          ],
+          "cited": false
+        },
+        {
+          "rank": 4,
+          "id": "memory-pressure:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-07-supported",
+      "expected_document": "message-retries",
+      "annotation": {
+        "start_line": 9,
+        "end_line": 9,
+        "quote": "- Compare the failing message schema version with the consumer contract."
+      },
+      "cited_coverage": false,
+      "covering_card_ranks": [],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "message-retries:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "kafka-lag:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "message-retries:4",
+          "lines": [
+            19,
+            20
+          ],
+          "cited": false
+        },
+        {
+          "rank": 4,
+          "id": "kafka-lag:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-08-supported",
+      "expected_document": "pod-startup",
+      "annotation": {
+        "start_line": 11,
+        "end_line": 11,
+        "quote": "- Check readiness and liveness probe path, port, and startup timing."
+      },
+      "cited_coverage": false,
+      "covering_card_ranks": [],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "pod-startup:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "pod-startup:4",
+          "lines": [
+            19,
+            20
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-09-supported",
+      "expected_document": "workflow-jobs",
+      "annotation": {
+        "start_line": 15,
+        "end_line": 15,
+        "quote": "- Confirm idempotency before proposing a retry of an activity with side effects."
+      },
+      "cited_coverage": false,
+      "covering_card_ranks": [
+        2
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "workflow-jobs:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "workflow-jobs:3",
+          "lines": [
+            14,
+            18
+          ],
+          "cited": false
+        }
+      ]
+    },
+    {
+      "id": "info-v5-validation-10-supported",
+      "expected_document": "workflow-routing",
+      "annotation": {
+        "start_line": 11,
+        "end_line": 11,
+        "quote": "- Compare the correlation key and message name with the waiting subscription."
+      },
+      "cited_coverage": true,
+      "covering_card_ranks": [
+        1
+      ],
+      "returned": [
+        {
+          "rank": 1,
+          "id": "workflow-routing:2",
+          "lines": [
+            8,
+            13
+          ],
+          "cited": true
+        },
+        {
+          "rank": 2,
+          "id": "workflow-routing:1",
+          "lines": [
+            5,
+            7
+          ],
+          "cited": false
+        },
+        {
+          "rank": 3,
+          "id": "workflow-routing:3",
+          "lines": [
+            14,
+            18
+          ],
+          "cited": false
+        },
+        {
+          "rank": 4,
+          "id": "workflow-routing:4",
+          "lines": [
+            19,
+            20
+          ],
+          "cited": false
+        }
+      ]
+    }
+  ],
+  "holdout_queries_scored": 0
+}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -54,6 +54,8 @@ describe('source inspection', () => {
     expect(window.document.activeElement).toBe(close);
     expect(dialog.contains(window.document.activeElement)).toBe(true);
 
+    expect(dialog.querySelector('.selected-line')).toBeNull();
+    expect(dialog.querySelector('#selected-passage')).toBeNull();
     const shell = dialog.closest('.shell');
     expect(shell).not.toBeNull();
     const backdrop = dialog.parentElement;
@@ -181,7 +183,8 @@ test('opens a cited source with its complete expected hash and restores card foc
   const card = await analyzeSample(user);
   await user.click(card);
   const dialog = await screen.findByRole('dialog');
-  expect(within(dialog).getByText('Inspect pool wait metrics.')).toBeTruthy();
+  expect(within(dialog).getByText('Cited in answer · Lines 3–3')).toBeTruthy();
+  expect(dialog.querySelector('.selected-line pre')?.textContent).toBe('Inspect pool wait metrics.');
   expect(api).toHaveBeenCalledWith(
     `/api/runbooks/database-pool?expected_hash=${originalHash}`,
     undefined,
@@ -212,3 +215,46 @@ test.each([
     expect(await screen.findByRole('dialog')).toBeTruthy();
   },
 );
+
+test('declines to highlight mismatched passage text even when the hash field agrees', async () => {
+  const api = versionedApi(200);
+  const user = userEvent.setup();
+  render(<App />);
+  const card = await analyzeSample(user);
+  api.mockResolvedValueOnce(response({ id: 'database-pool', content: 'a\nb\nDifferent passage.',
+    content_hash: originalHash }));
+  await user.click(card);
+  expect((await screen.findByRole('alert')).textContent).toContain('does not match these source lines');
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test.each([
+  ['\u001fInspect pool wait metrics.\u001f', true],
+  ['\ufeffInspect pool wait metrics.', false],
+])('compares lines using the indexer whitespace rules', async (line, matches) => {
+  const api = versionedApi(200);
+  const user = userEvent.setup();
+  render(<App />);
+  const card = await analyzeSample(user);
+  api.mockResolvedValueOnce(response({ id: 'database-pool', content: 'header\u0085section\r\n' + line,
+    content_hash: originalHash }));
+  await user.click(card);
+  if (matches) expect((await screen.findByRole('dialog')).querySelector('.selected-line pre')?.textContent).toBe(line);
+  else expect((await screen.findByRole('alert')).textContent).toContain('does not match these source lines');
+});
+
+test.each([200, 409])('navigation discards late source completion (%i)', async (status) => {
+  const api = versionedApi(200);
+  const user = userEvent.setup();
+  render(<App />);
+  const card = await analyzeSample(user);
+  let finish!: (value: Response) => void;
+  api.mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }));
+  await user.click(card);
+  await user.click(screen.getByRole('button', { name: /Runbook library/ }));
+  await act(async () => { finish(response({ id: 'database-pool', content: sourceContent,
+    content_hash: originalHash }, status)); });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('heading', { name: 'Runbook library' })).toBeTruthy();
+});

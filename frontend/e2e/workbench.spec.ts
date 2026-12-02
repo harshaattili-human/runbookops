@@ -52,6 +52,17 @@ test('live analysis opens its indexed source and supports keyboard reading', asy
   const close = dialog.getByRole('button', { name: 'Close source' });
   await expect(close).toBeFocused();
   await expect(page.locator('main')).toHaveAttribute('inert', '');
+  const first = result.sources[0];
+  await expect(dialog.getByText(`Cited in answer · Lines ${first.start_line}–${first.end_line}`)).toBeVisible();
+  const highlighted = dialog.locator('.selected-line');
+  await expect(highlighted).toHaveCount(first.end_line - first.start_line + 1);
+  expect(await highlighted.locator('span').allTextContents()).toEqual(
+    Array.from({ length: first.end_line - first.start_line + 1 }, (_, i) => String(first.start_line + i)));
+  expect(await highlighted.first().evaluate((row) => {
+    const bounds = row.parentElement!.getBoundingClientRect();
+    const top = row.getBoundingClientRect().top;
+    return top >= bounds.top - 1 && top < bounds.bottom;
+  })).toBe(true);
   await fitsViewport(page);
   await snapshot(page, info, 'indexed-source');
 
@@ -80,6 +91,16 @@ test('live analysis opens its indexed source and supports keyboard reading', asy
   await expect(dialog).toHaveCount(0);
   await expect(card).toBeFocused();
   await expect(page.locator('main')).not.toHaveAttribute('inert');
+
+  const relatedIndex = result.sources.findIndex((s: { id: string }) => !result.citations.includes(s.id));
+  expect(relatedIndex).toBeGreaterThan(-1);
+  const relatedCard = page.locator('.source-card').nth(relatedIndex);
+  await relatedCard.click();
+  const related = result.sources[relatedIndex];
+  await expect(dialog.getByText(`Related passage (not cited) · Lines ${related.start_line}–${related.end_line}`)).toBeVisible();
+  await expect(dialog.locator('.selected-line')).toHaveCount(related.end_line - related.start_line + 1);
+  await page.keyboard.press('Escape');
+  await expect(relatedCard).toBeFocused();
 });
 
 test('abstention, library filtering and evaluation remain usable at each width', async ({

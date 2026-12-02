@@ -34,6 +34,21 @@ type Source = {
   document_coverage: number;
   matched_terms: string[];
 };
+type Passage = { start: number; end: number; cited: boolean };
+type OpenSource = { id: string; lines: string[]; passage?: Passage };
+
+// Match Python str.splitlines(), including CRLF as one separator.
+function sourceLines(content: string) {
+  const lines = content.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
+  if (lines.at(-1) === '') lines.pop();
+  return lines;
+}
+
+// The indexer joins the selected lines then calls Python str.strip().
+function indexedText(lines: string[]) {
+  return lines.join('\n').replace(/^[\p{White_Space}\x1c-\x1f]+|[\p{White_Space}\x1c-\x1f]+$/gu, '');
+}
+
 type Routing = {
   category: string;
   suggested_category: string;
@@ -139,10 +154,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [useLlm, setUseLlm] = useState(false);
-  const [openRunbook, setOpenRunbook] = useState<{ id: string; content: string } | null>(null);
+  const [openRunbook, setOpenRunbook] = useState<OpenSource | null>(null);
   const [docError, setDocError] = useState('');
   const [filter, setFilter] = useState('');
   const sourceDialogRef = useRef<HTMLElement | null>(null);
+  const sourceRequest = useRef(0);
+  const firstSelectedLine = useRef<HTMLDivElement>(null);
   const sourceTriggerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     request<Overview>('/api/overview')
@@ -164,6 +181,13 @@ export function App() {
 
     const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector));
     (focusable()[0] ?? dialog).focus();
+
+    // Scroll the reader only; keep Close focused and the background page stationary.
+    const first = firstSelectedLine.current;
+    if (first?.parentElement) {
+      const reader = first.parentElement;
+      reader.scrollTop += first.getBoundingClientRect().top - reader.getBoundingClientRect().top;
+    }
 
     function handleDialogKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -203,6 +227,7 @@ export function App() {
   }, [openRunbook]);
   async function analyze(text = query) {
     if (busy) return;
+    ++sourceRequest.current;
     setBusy(true);
     setError('');
     setDocError('');
@@ -221,18 +246,39 @@ export function App() {
       setBusy(false);
     }
   }
-  async function openDocument(id: string, expectedHash?: string) {
+  function navigate(next: typeof page) {
+    ++sourceRequest.current;
     setDocError('');
-    sourceTriggerRef.current =
-      window.document.activeElement instanceof HTMLElement ? window.document.activeElement : null;
+    setPage(next);
+  }
+  async function openDocument(id: string, trigger: HTMLElement, selection?: { source: Source; cited: boolean }) {
+    const ticket = ++sourceRequest.current;
+    const expectedHash = selection?.source.document_hash;
+    setDocError('');
+
     try {
+      if (selection && !/^[0-9a-f]{64}$/.test(expectedHash ?? '')) throw new RequestError(409);
       const version = expectedHash ? `?expected_hash=${encodeURIComponent(expectedHash)}` : '';
       const document = await request<{ id: string; content: string; content_hash: string }>(
         `/api/runbooks/${encodeURIComponent(id)}${version}`,
       );
+      if (ticket !== sourceRequest.current) return;
       if (expectedHash && document.content_hash !== expectedHash) throw new RequestError(409);
-      setOpenRunbook(document);
+      if (document.id !== id) throw new Error('The returned runbook does not match the selected document.');
+      const lines = sourceLines(document.content);
+      let passage: Passage | undefined;
+      if (selection) {
+        const { start_line: start, end_line: end, text } = selection.source;
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start ||
+            end > lines.length || indexedText(lines.slice(start - 1, end)) !== text) {
+          throw new Error('The selected passage does not match these source lines. Run the incident again.');
+        }
+        passage = { start, end, cited: selection.cited };
+      }
+      sourceTriggerRef.current = trigger;
+      setOpenRunbook({ id, lines, passage });
     } catch (e) {
+      if (ticket !== sourceRequest.current) return;
       if (expectedHash && e instanceof RequestError && (e.status === 409 || e.status === 404)) {
         setDocError(
           e.status === 409
@@ -253,7 +299,7 @@ export function App() {
           className="brand"
           onClick={(e) => {
             e.preventDefault();
-            setPage('workbench');
+            navigate('workbench');
           }}
         >
           <span className="brand-icon">
@@ -265,18 +311,18 @@ export function App() {
         <nav aria-label="Main navigation">
           <button
             className={page === 'workbench' ? 'active' : ''}
-            onClick={() => setPage('workbench')}
+            onClick={() => navigate('workbench')}
           >
             <Terminal size={18} />
             Incident workbench
           </button>
-          <button className={page === 'library' ? 'active' : ''} onClick={() => setPage('library')}>
+          <button className={page === 'library' ? 'active' : ''} onClick={() => navigate('library')}>
             <BookOpen size={18} />
             Runbook library<span className="nav-count">{overview?.documents ?? '—'}</span>
           </button>
           <button
             className={page === 'evaluation' ? 'active' : ''}
-            onClick={() => setPage('evaluation')}
+            onClick={() => navigate('evaluation')}
           >
             <FlaskConical size={18} />
             Evaluation
@@ -490,7 +536,9 @@ export function App() {
                             <button
                               className="source-card"
                               key={s.id}
-                              onClick={() => void openDocument(s.document, s.document_hash)}
+                              onClick={(event) => void openDocument(s.document, event.currentTarget, {
+                                source: s, cited: result.citations.includes(s.id),
+                              })}
                             >
                               <span className="source-number">
                                 {String(i + 1).padStart(2, '0')}
@@ -609,7 +657,7 @@ export function App() {
                     <button
                       className="panel library-card"
                       key={r.id}
-                      onClick={() => void openDocument(r.id)}
+                      onClick={(event) => void openDocument(r.id, event.currentTarget)}
                     >
                       <span className="tiny-label">RUNBOOK {String(i + 1).padStart(2, '0')}</span>
                       <FileText size={25} />
@@ -707,14 +755,23 @@ export function App() {
                 <X size={20} />
               </button>
             </header>
+            {openRunbook.passage && (
+              <p id="selected-passage" className="passage-label">
+                {openRunbook.passage.cited ? 'Cited in answer' : 'Related passage (not cited)'}
+                {' · Lines '}{openRunbook.passage.start}–{openRunbook.passage.end}
+              </p>
+            )}
             <div
+              aria-describedby={openRunbook.passage ? 'selected-passage' : undefined}
               className="source-lines"
               role="region"
               aria-label="Runbook source text"
               tabIndex={0}
             >
-              {openRunbook.content.split('\n').map((line, i) => (
-                <div key={i}>
+              {openRunbook.lines.map((line, i) => (
+                <div key={i} ref={openRunbook.passage?.start === i + 1 ? firstSelectedLine : undefined}
+                     className={openRunbook.passage && i + 1 >= openRunbook.passage.start &&
+                       i + 1 <= openRunbook.passage.end ? 'selected-line' : undefined}>
                   <span>{i + 1}</span>
                   <pre>{line || ' '}</pre>
                 </div>
