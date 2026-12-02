@@ -172,3 +172,6 @@ The [sentence-local v5 follow-up](sentence-coverage-v5.md) finds no threshold th
 reduces unsupported validation answers while preserving both supported metrics.
 It retains per-unit evidence and all selection boundaries; no runtime candidate
 is adopted and the v5 holdout remains unscored.
+
+[Passage inspection and the validation trace](inspecting-passages.md) distinguish
+the evidence cited by the answer from other returned passages a reviewer can open.
