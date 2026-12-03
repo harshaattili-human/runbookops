@@ -1,0 +1,187 @@
+{
+  "receipt_sha256": "db9098dda34c56370eeab3ac21cfa2c322e4d9d4cf835654102a9cc1225495f4",
+  "retrieval_sha256": "789bebbc9f98aec3d10cb10ab97b9b5d49069ead98b88539ccd088f974c73b3b",
+  "packages": {
+    "numpy": "2.3.5",
+    "scikit-learn": "1.8.0"
+  },
+  "split": "information-validation-v5",
+  "ranking": "hybrid",
+  "minimum_cosine": 0.09,
+  "indexed_chunks": 40,
+  "supported_requests": 10,
+  "stages": {
+    "cited": 6,
+    "returned_uncited": 2,
+    "outside_return_limit": 1,
+    "ineligible": 1
+  },
+  "cases": [
+    {
+      "id": "info-v5-validation-01-supported",
+      "annotated_chunk": "api-timeouts:2",
+      "eligible_rank": 1,
+      "eligible_count": 1,
+      "returned_count": 1,
+      "matching_terms": [
+        "calling",
+        "chain",
+        "request",
+        "settings",
+        "timeout"
+      ],
+      "cosine": 0.306945,
+      "failed_checks": [],
+      "stage": "cited"
+    },
+    {
+      "id": "info-v5-validation-02-supported",
+      "annotated_chunk": "auth-tokens:2",
+      "eligible_rank": 1,
+      "eligible_count": 3,
+      "returned_count": 3,
+      "matching_terms": [
+        "bearer",
+        "expected",
+        "metadata",
+        "token"
+      ],
+      "cosine": 0.211007,
+      "failed_checks": [],
+      "stage": "cited"
+    },
+    {
+      "id": "info-v5-validation-03-supported",
+      "annotated_chunk": "database-locks:2",
+      "eligible_rank": 1,
+      "eligible_count": 2,
+      "returned_count": 2,
+      "matching_terms": [
+        "blocking",
+        "identify",
+        "investigation",
+        "session",
+        "transactions",
+        "waiting"
+      ],
+      "cosine": 0.290003,
+      "failed_checks": [],
+      "stage": "cited"
+    },
+    {
+      "id": "info-v5-validation-04-supported",
+      "annotated_chunk": "database-pool:3",
+      "eligible_rank": 2,
+      "eligible_count": 4,
+      "returned_count": 4,
+      "matching_terms": [
+        "connection",
+        "larger",
+        "pool",
+        "proposing",
+        "slow"
+      ],
+      "cosine": 0.32006,
+      "failed_checks": [],
+      "stage": "returned_uncited"
+    },
+    {
+      "id": "info-v5-validation-05-supported",
+      "annotated_chunk": "kafka-lag:2",
+      "eligible_rank": 1,
+      "eligible_count": 3,
+      "returned_count": 3,
+      "matching_terms": [
+        "application",
+        "consumer",
+        "evidence",
+        "offset",
+        "partition",
+        "processing"
+      ],
+      "cosine": 0.35045,
+      "failed_checks": [],
+      "stage": "cited"
+    },
+    {
+      "id": "info-v5-validation-06-supported",
+      "annotated_chunk": "memory-pressure:3",
+      "eligible_rank": 1,
+      "eligible_count": 4,
+      "returned_count": 4,
+      "matching_terms": [
+        "change",
+        "container",
+        "memory",
+        "requesting",
+        "workload"
+      ],
+      "cosine": 0.345336,
+      "failed_checks": [],
+      "stage": "cited"
+    },
+    {
+      "id": "info-v5-validation-07-supported",
+      "annotated_chunk": "message-retries:2",
+      "eligible_rank": 6,
+      "eligible_count": 7,
+      "returned_count": 4,
+      "matching_terms": [
+        "consumer",
+        "dead",
+        "letter"
+      ],
+      "cosine": 0.106092,
+      "failed_checks": [],
+      "stage": "outside_return_limit"
+    },
+    {
+      "id": "info-v5-validation-08-supported",
+      "annotated_chunk": "pod-startup:2",
+      "eligible_rank": null,
+      "eligible_count": 2,
+      "returned_count": 2,
+      "matching_terms": [
+        "probe"
+      ],
+      "cosine": 0.037745,
+      "failed_checks": [
+        "fewer_than_two_matching_terms",
+        "below_cosine_floor"
+      ],
+      "stage": "ineligible"
+    },
+    {
+      "id": "info-v5-validation-09-supported",
+      "annotated_chunk": "workflow-jobs:3",
+      "eligible_rank": 2,
+      "eligible_count": 2,
+      "returned_count": 2,
+      "matching_terms": [
+        "activity",
+        "proposing"
+      ],
+      "cosine": 0.096513,
+      "failed_checks": [],
+      "stage": "returned_uncited"
+    },
+    {
+      "id": "info-v5-validation-10-supported",
+      "annotated_chunk": "workflow-routing:2",
+      "eligible_rank": 1,
+      "eligible_count": 4,
+      "returned_count": 4,
+      "matching_terms": [
+        "instance",
+        "message",
+        "process",
+        "subscription",
+        "waiting"
+      ],
+      "cosine": 0.174154,
+      "failed_checks": [],
+      "stage": "cited"
+    }
+  ],
+  "holdout_queries_scored": 0
+}
