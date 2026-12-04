@@ -46,3 +46,33 @@ against local documents. It prints the complete deterministic trace; optional
 `--output FILE` refuses to overwrite an existing file. No holdout is loaded or
 scored. The live and replay [browser checks](browser-checks.md) exercise source
 inspection; automated keyboard checks are not a manual accessibility study.
+
+## Why did two annotated passages never reach the viewer?
+
+The [retrieval trace](../reports/passage-rank-trace-validation-v5.json) replays
+the ten supported queries above against the same 40 indexed sections. It checks
+the retriever, corpus and receipt hashes and the NumPy/scikit-learn versions.
+For every query it requires the normal search results to equal the complete saved
+source cards, in order. A second search asks for every eligible section, using
+the same scoring and filters. The annotation identifies the covering section only
+after these searches. Each annotation in this receipt fits in exactly one section.
+
+| Annotated section | What happened before the viewer opened |
+| --- | --- |
+| Message retries, Investigation (`message-retries:2`) | Three matching terms and cosine 0.106092 passed eligibility. It ranked sixth of seven eligible sections; only the first four were returned. |
+| Pod startup, Investigation (`pod-startup:2`) | One matching term and cosine 0.037745 failed both eligibility checks (at least two terms and cosine at least 0.09). Two other sections qualified. A larger return limit alone cannot surface this one. |
+
+Cosines above are rounded for display; checks use unrounded values. The count is
+still six cited, two returned but uncited, one below the return limit and one
+ineligible across ten supported validation requests. A wider list could expose
+the sixth-ranked section to a reader, but the extractive answer would still cite
+rank one. This diagnostic does not evaluate the six unsupported baseline answers,
+change ranking, or estimate the effect of loosening eligibility. No holdout file
+is opened and no runtime inference policy is changed.
+
+From an installed checkout at the same baseline dependency versions:
+
+```sh
+python -m runbookops.passage_rank_trace
+python -m unittest tests.test_passage_rank_trace
+```
