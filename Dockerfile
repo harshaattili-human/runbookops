@@ -8,10 +8,13 @@ RUN npm run build
 FROM python:3.12-slim
 # Apply the distro security fix even while the upstream image tag lags its archive.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends --only-upgrade zlib1g libzstd1 \
-    && dpkg-query -W zlib1g libzstd1 \
+    && apt-get install --yes --no-install-recommends --only-upgrade zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
+    && dpkg-query -W zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge '1:1.3.dfsg+really1.3.1-1+deb13u1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
+    && for pkg in libssl3t64 openssl openssl-provider-legacy; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '3.5.10-1~deb13u1' || exit 1; \
+    done \
     && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 RUNBOOKOPS_ROOT=/app
 WORKDIR /app
