@@ -175,3 +175,7 @@ is adopted and the v5 holdout remains unscored.
 
 [Passage inspection and the validation trace](inspecting-passages.md) distinguish
 the evidence cited by the answer from other returned passages a reviewer can open.
+
+The [configured-quantity experiment](quantity-evidence-v5.md) compared a rule
+using the cited passage with a request-only control on v5 validation. Their
+decisions were identical; neither was adopted or evaluated on holdout.
