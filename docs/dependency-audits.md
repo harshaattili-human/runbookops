@@ -258,3 +258,15 @@ It uses configured distribution repositories and removes package lists in the sa
 layer. It does not upgrade every OS package or pin a reproducible image. No scanner,
 ignore list or blocking policy changed. Rebuilt-image verification is recorded in
 PR 48; the earlier failed run is preserved above.
+
+## OpenSSL runtime packages — December 5, 2026
+
+The [December 4 main build](https://github.com/harshaattili-human/runbookops/actions/runs/47353640929)
+passed its application checks but failed the image gate. Trivy counted six fixable
+HIGH entries: two advisories across three Debian packages at `3.5.9-1~deb13u1`.
+The runtime build upgrades the installed library, CLI and legacy provider together
+and checks that each is at least `3.5.10-1~deb13u1`. Later distro revisions are
+allowed. See Debian's [first advisory](https://security-tracker.debian.org/tracker/CVE-2026-107494)
+and [second advisory](https://security-tracker.debian.org/tracker/CVE-2026-124709).
+The existing scanner still evaluates the resulting image without exceptions.
+Package matches do not establish that the application exercised the affected code.
