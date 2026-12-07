@@ -1,0 +1,66 @@
+[
+  {
+    "id": "caller",
+    "query": "Report the configured connection timeout for the upload worker.",
+    "supported": "The download worker opens connections with a timeout of 40 ms. The upload worker opens connections with a timeout of 85 ms.",
+    "value": "85 ms",
+    "unsupported": "The download worker opens connections with a timeout of 40 ms. The upload worker inherits a timeout from a separate profile whose contents are unavailable.",
+    "contrast": "wrong entity"
+  },
+  {
+    "id": "operation",
+    "query": "What is the configured read timeout on the inventory client?",
+    "supported": "The inventory client's active profile sets the read timeout to 750 ms.",
+    "value": "750 ms",
+    "unsupported": "The inventory client's active profile sets the write timeout to 750 ms.",
+    "contrast": "wrong setting"
+  },
+  {
+    "id": "revision",
+    "query": "Give the current heap limit for the indexer.",
+    "supported": "The retired indexer profile capped the heap at 256 MiB. Its active replacement caps the heap at 384 MiB.",
+    "value": "384 MiB",
+    "unsupported": "The retired indexer profile capped the heap at 256 MiB. Its active replacement does not list a heap cap in this excerpt.",
+    "contrast": "retired setting"
+  },
+  {
+    "id": "example",
+    "query": "Show the configured request timeout for the import endpoint.",
+    "supported": "The applied override for the import endpoint sets its request timeout to 12 seconds.",
+    "value": "12 seconds",
+    "unsupported": "An example override for the import endpoint sets its request timeout to 12 seconds. The example was never applied.",
+    "contrast": "example only"
+  },
+  {
+    "id": "excluded",
+    "query": "State the configured memory limit for the archiver.",
+    "supported": "The active archiver profile specifies a memory limit of 2 GiB.",
+    "value": "2 GiB",
+    "unsupported": "The active archiver profile explicitly rules out a memory limit of 2 GiB; it does not give the selected limit.",
+    "contrast": "negated value"
+  },
+  {
+    "id": "observation",
+    "query": "Return the actual memory limit for the renderer.",
+    "supported": "The renderer used 96 MiB at the checkpoint. The applied renderer profile caps memory at 144 MiB.",
+    "value": "144 MiB",
+    "unsupported": "The renderer used 96 MiB at the checkpoint. The applied renderer profile was not captured.",
+    "contrast": "observed usage"
+  },
+  {
+    "id": "dimension",
+    "query": "Provide the configured timeout for the metadata request.",
+    "supported": "The metadata request is configured to time out after 3 seconds.",
+    "value": "3 seconds",
+    "unsupported": "The metadata request has a response buffer of 3 MiB. Its timeout is supplied separately.",
+    "contrast": "wrong units"
+  },
+  {
+    "id": "omitted",
+    "query": "Report the configured read timeout on the journal reader.",
+    "supported": "The journal reader's configured read timeout is four seconds.",
+    "value": "four seconds",
+    "unsupported": "The journal reader's configured read timeout is set in a profile that is not included here.",
+    "contrast": "no value"
+  }
+]

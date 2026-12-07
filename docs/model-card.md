@@ -179,3 +179,8 @@ the evidence cited by the answer from other returned passages a reviewer can ope
 The [configured-quantity experiment](quantity-evidence-v5.md) compared a rule
 using the cited passage with a request-only control on v5 validation. Their
 decisions were identical; neither was adopted or evaluated on holdout.
+
+On a [separate diagnostic with the question fixed](quantity-challenge.md), the same
+rule accepted a supplied passage with the right units but the wrong setting. It
+made both decisions correctly in 1/8 authored pairs. This experiment bypassed
+retrieval; it changes neither runtime policy nor the status of the v5 holdout.
