@@ -55,3 +55,7 @@ checks that receipt before parsing, verifies the returned source text against
 the local documents and scores only the saved validation responses. See the
 [baseline protocol](information-type-v5.md#validation-baseline-receipt) for the
 original environment, annotations and complete response bodies.
+
+The [follow-up diagnostic](quantity-challenge.md) now supplies contrasting passages
+for identical quantity requests and separates passage eligibility from whether the
+matched literal is the requested value.

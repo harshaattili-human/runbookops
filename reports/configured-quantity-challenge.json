@@ -1,0 +1,174 @@
+{
+  "fixture": "data/diagnostics/configured-quantity-pairs.json",
+  "fixture_sha256": "925fa134960626767585c3d1ce276e4697de654c314bc654319fb721a29831cd",
+  "source_sha256": {
+    "runbookops.quantity_probe": "e8fbc030d7cc241377097ef80f67ad089dff78fa15670aad13a75f9022be63a4",
+    "runbookops.information_answerability_v4": "b55abd02ac2a5249823b8b4a0b1502faa87fdcd45e46bc22cde47d4fa08f10ce"
+  },
+  "pairs": 8,
+  "holdout_queries_scored": 0,
+  "policies": {
+    "allow_passage": {
+      "supported_allowed": 8,
+      "unsupported_withheld": 0,
+      "both_decisions_correct": 0
+    },
+    "request_only": {
+      "supported_allowed": 0,
+      "unsupported_withheld": 8,
+      "both_decisions_correct": 0
+    },
+    "quantity_gate": {
+      "supported_allowed": 7,
+      "unsupported_withheld": 2,
+      "both_decisions_correct": 1
+    }
+  },
+  "supported_exact_value_witnesses": 4,
+  "rows": [
+    {
+      "id": "caller",
+      "contrast": "wrong entity",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "85 ms",
+      "supported_literal": "40 ms",
+      "unsupported_literal": "40 ms",
+      "exact_value_witness": false
+    },
+    {
+      "id": "operation",
+      "contrast": "wrong setting",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "750 ms",
+      "supported_literal": "750 ms",
+      "unsupported_literal": "750 ms",
+      "exact_value_witness": true
+    },
+    {
+      "id": "revision",
+      "contrast": "retired setting",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "384 MiB",
+      "supported_literal": "256 MiB",
+      "unsupported_literal": "256 MiB",
+      "exact_value_witness": false
+    },
+    {
+      "id": "example",
+      "contrast": "example only",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "12 seconds",
+      "supported_literal": "12 seconds",
+      "unsupported_literal": "12 seconds",
+      "exact_value_witness": true
+    },
+    {
+      "id": "excluded",
+      "contrast": "negated value",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "2 GiB",
+      "supported_literal": "2 GiB",
+      "unsupported_literal": "2 GiB",
+      "exact_value_witness": true
+    },
+    {
+      "id": "observation",
+      "contrast": "observed usage",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "expected_value": "144 MiB",
+      "supported_literal": "96 MiB",
+      "unsupported_literal": "96 MiB",
+      "exact_value_witness": false
+    },
+    {
+      "id": "dimension",
+      "contrast": "wrong units",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": true
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": false
+      },
+      "expected_value": "3 seconds",
+      "supported_literal": "3 seconds",
+      "unsupported_literal": null,
+      "exact_value_witness": true
+    },
+    {
+      "id": "omitted",
+      "contrast": "no value",
+      "supported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": false
+      },
+      "unsupported": {
+        "allow_passage": true,
+        "request_only": false,
+        "quantity_gate": false
+      },
+      "expected_value": "four seconds",
+      "supported_literal": null,
+      "unsupported_literal": null,
+      "exact_value_witness": false
+    }
+  ]
+}
