@@ -1,6 +1,6 @@
 import unittest
 
-from runbookops.passage_availability import locate, trace
+from runbookops.passage_availability import ROOT, describe_case, locate, trace, verified_supported_rows
 
 
 class PassageAvailabilityTest(unittest.TestCase):
@@ -21,3 +21,16 @@ class PassageAvailabilityTest(unittest.TestCase):
         from runbookops.information_dataset import ROOT
         self.assertEqual(trace(), json.loads(
             (ROOT / 'reports/passage-availability-validation-v5.json').read_text()))
+
+    def test_case_reader_distinguishes_a_related_card_from_missing_evidence(self):
+        rows = verified_supported_rows(ROOT)
+        later = describe_case(rows, 'database-pool')
+        self.assertIn('Verification; cited', later)
+        self.assertIn('Review before mitigation; not cited', later)
+        self.assertIn('Cards covering the full annotation: 2', later)
+        missing = describe_case(rows, 'pod-startup')
+        self.assertIn('Cards covering the full annotation: none', missing)
+        for case in (later, missing):
+            self.assertIn('Cited passage covers the annotation: no', case)
+        with self.assertRaisesRegex(ValueError, 'Choose a supported case'):
+            describe_case(rows, 'unknown')
