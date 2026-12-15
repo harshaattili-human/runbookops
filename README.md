@@ -1,55 +1,83 @@
 # RunbookOps
 
-A database connection pool is full and requests are piling up. Should someone raise the limit, or look for a connection that never came back? RunbookOps takes an incident description, suggests a service area, and shows the exact runbook passage behind its answer. You can open the cited lines and decide whether the suggestion holds up.
+[![Project checks](https://github.com/harshaattili-human/runbookops/actions/workflows/ci.yml/badge.svg)](https://github.com/harshaattili-human/runbookops/actions/workflows/ci.yml)
 
-[See the workbench](docs/images/connection-pool.png) · [Read the runbook](data/runbooks/database-pool.md) · [Run locally](#run-locally)
+RunbookOps is a local incident-triage prototype. It suggests a service area, retrieves relevant Markdown runbook passages, and shows the source lines used for its answer. The default path is extractive and does not require a cloud service or model download.
 
-## The right document, the wrong paragraph
+![RunbookOps workbench showing a database connection-pool incident and cited source lines.](docs/images/connection-pool.png)
 
-One recorded case asks what to identify **before increasing the pool size**. The system found the database-pool runbook. Its answer quoted the *Verification* section: watch pending requests drain and latency recover. Useful after a fix, but it doesn't tell you what to investigate first.
+## What it does
 
-The answer was on the **second** source card: “Identify the slow query or leaked connection before proposing a larger pool.” The workbench lets you read that card, but only marks the first one as cited. A hit on the right document would have counted this as a success and hidden the mistake.
+- Routes an incident with a TF-IDF and logistic-regression classifier.
+- Searches all runbooks with a fixed BM25 and TF-IDF hybrid score. Routing does not filter retrieval.
+- Returns source passages with line numbers and a hash of the indexed document.
+- Withholds guidance when document coverage is weak or the request asks for information the runbook does not contain.
+- Supports an optional local Ollama adapter. Invalid, incomplete, or uncited output falls back to the extractive answer.
+- Serves a React and TypeScript workbench for triage, source inspection, and evaluation results.
 
-From a checkout, read the actual saved question, answer, card order and annotated lines using Python 3.12. This command needs no package installation or model download:
-
-```sh
-PYTHONPATH=backend python3 -m runbookops.passage_availability --case database-pool
-```
-
-Try `--case pod-startup` next. There, **none** of the returned cards included the annotated lines. [The ranking trace](docs/inspecting-passages.md) explains why showing more cards would address only some misses. These commands read recorded synthetic validation responses; the live app below accepts new descriptions.
-
-<details>
-<summary>See a different pool incident in the live workbench</summary>
-
-![RunbookOps suggests Database for a pool timeout. The first card cites Symptoms, lines 5–7; the other three passages remain available to inspect.](docs/images/connection-pool.png)
-
-Desktop Chromium [captured this screen in CI](https://github.com/harshaattili-human/runbookops/actions/runs/47846333111) using the **Connection pool** sample, not the validation question above.
-
-</details>
+The application never executes remediation commands or changes infrastructure.
 
 ## Run locally
 
-From the repository root, with Docker:
+From the repository root:
 
 ```sh
 docker build -t runbookops .
 docker run --rm -p 127.0.0.1:8000:8000 runbookops
 ```
 
-Open [the workbench](http://127.0.0.1:8000), choose **Connection pool**, then open the cited card. Try **Missing information** to see the app withhold guidance when a related runbook lacks sufficient coverage. The default extracts text locally; no cloud key or LLM is required. The app never executes remediation.
+Open <http://127.0.0.1:8000>. Choose **Connection pool** to inspect a cited passage. Choose **Missing information** to see the service decline a related request that lacks enough support.
 
-[Python and frontend setup](docs/local-development.md) · [Recorded browser demo](docs/recorded-demo.md) · [API docs when running](http://127.0.0.1:8000/docs)
+For Python and frontend setup without Docker, see [local development](docs/local-development.md). API documentation is available at <http://127.0.0.1:8000/docs> while the service is running.
 
-## Where the engineering decisions live
+## Inspect a known retrieval failure
 
-| Decision | Evidence to inspect |
+The saved `database-pool` validation case finds the expected runbook but cites the wrong section. The supporting sentence appears on a different returned card.
+
+```sh
+PYTHONPATH=backend python3 -m runbookops.passage_availability --case database-pool
+```
+
+Run the command again with `--case pod-startup` to inspect a case where the annotated answer is absent from every returned card. These are recorded synthetic validation responses, not live inference. The [passage trace](docs/inspecting-passages.md) explains the ranking behavior and remaining gap.
+
+## Architecture
+
+| Part | Implementation |
 | --- | --- |
-| Keep routing separate from retrieval. A wrong service label should not hide the right runbook. | The [service](backend/runbookops/service.py) combines a TF-IDF/logistic-regression classifier with an independent [BM25 and TF-IDF retriever](backend/runbookops/retrieval.py). The [model card](docs/model-card.md) separates grouped routing scores from answer quality. |
-| Withhold an answer when the evidence is weak. Matching the units alone still isn't enough. | In an [eight-pair diagnostic](docs/quantity-challenge.md), a quantity rule accepted the download worker's timeout when asked about the upload worker. It got both decisions right in only one pair. The rule stayed out of the app. |
-| Keep a citation attached to the document version that produced it. | A source read with a stale hash returns a conflict. [Source inspection](docs/review-guide.md#source-versions) and the [Spring client](docs/spring-client.md) show what the caller does next. |
+| Routing | [TF-IDF and logistic regression](backend/runbookops/classifier.py) with term contributions and a review threshold |
+| Retrieval | [Markdown section indexing](backend/runbookops/retrieval.py) with BM25 and TF-IDF cosine scores |
+| Answer construction | [Coverage and request-target checks](backend/runbookops/service.py), extractive answers, and an optional local provider |
+| API | [FastAPI application](backend/runbookops/api.py) with bounded triage requests and version-aware source reads |
+| Workbench | [React and TypeScript frontend](frontend/src/main.tsx) built with Vite |
 
-[Technical review guide](docs/review-guide.md) · [Design decisions](docs/decisions.md) · [Tests and contributing](CONTRIBUTING.md) · [Roadmap](docs/roadmap.md)
+## Tests
 
-Harsha Attili's independent portfolio project, developed with AI assistance. All incidents and runbooks are synthetic. This is a local prototype; real-incident accuracy and live LLM answer quality have not been established. [Data provenance](data/README.md).
+The main local checks are:
 
-**Companion project:** [ReconLedger](https://github.com/harshaattili-human/reconledger) applies the same concern for inspectable evidence to a different problem: what happens when two transaction feeds disagree and two reviewers try to resolve the same exception?
+```sh
+python -m pytest -q
+python -m runbookops.evaluate
+cd frontend
+npm ci
+npm test
+npm run build
+```
+
+CI also runs live and recorded browser workflows, container checks, dependency audits, the Spring Boot client example, and validation-only answerability commands. See [CONTRIBUTING.md](CONTRIBUTING.md) for the complete command list and [the review guide](docs/review-guide.md) for what each check establishes.
+
+## Known limitations
+
+- The incidents and runbooks are authored synthetic fixtures. Real-incident quality has not been measured.
+- Retrieval and answerability are lexical. The service can find the right document and still cite the wrong passage.
+- The optional local-model path has transport and citation checks, but no live-model quality evaluation.
+- The stock API has no authentication or tenant boundary and should remain local.
+- Corpus releases are versioned, but coordinated multi-process rollout is an operator responsibility.
+- Browser automation does not replace physical-device or manual assistive-technology testing.
+
+See [known issues](docs/known-issues.md) for current failure modes and [the roadmap](docs/roadmap.md) for planned work.
+
+## Project notes
+
+[Design decisions](docs/decisions.md) · [Model card](docs/model-card.md) · [Recorded demo](docs/recorded-demo.md) · [Spring Boot client](docs/spring-client.md) · [Companion project: ReconLedger](https://github.com/harshaattili-human/reconledger)
+
+Independent portfolio project by Harsha Attili, developed with AI assistance. All incident and runbook data is synthetic; see [data provenance](data/README.md).
