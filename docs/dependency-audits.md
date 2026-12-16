@@ -341,3 +341,19 @@ require tar 8 because npm 12.2.3 has not integrated that major version. They are
 described as resolved or vulnerability-free. Any compatible tar 7 fix will become
 blocking automatically, and all application, native-tool, other npm-package and OS
 fixable HIGH/CRITICAL entries remain blocking.
+
+[Run 49845766262](https://github.com/harshaattili-human/runbookops/actions/runs/49845766262)
+passed the application, browser, container, lockfile and Spring-client jobs. Its
+builder artifact inventoried 104 frontend npm package names and retained 27 finding
+entries: 21 HIGH entries against npm's tar 7.5.24 bundle, each listing only a tar 8
+fix, plus six MEDIUM entries across tar, glob and minimatch. The policy reported zero
+blocking fixable HIGH/CRITICAL entries. The separate runtime-image scan inventoried
+24 Python package names, retained 198 finding entries and reported zero fixable
+HIGH/CRITICAL entries under its unchanged policy. The application checks included
+386 Python tests plus 50 subtests, 12 component tests and the existing live and
+recorded browser workflows. The first Spring-client attempt in this run stopped
+before compilation when Maven Central returned HTTP 429 for the unchanged parent;
+the exact job rerun passed without a source change. The builder and runtime audit
+artifacts retain the unfiltered results, scanner metadata and image identities for
+30 days. These are dated advisory matches for the tested images, not a claim that
+the images are vulnerability-free or that every reported package path is reachable.
