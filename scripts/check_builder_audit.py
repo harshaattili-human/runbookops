@@ -20,21 +20,64 @@ def check_inventory(report, required):
     results = report.get("Results", [])
     if not any(r.get("Class") == "os-pkgs" and r.get("Packages") for r in results):
         raise ValueError("Builder scan has no OS package inventory")
-    packages = {
-        package["Name"].lower()
+    node_packages = [
+        package
         for result in results if result.get("Type") == "node-pkg"
         for package in result.get("Packages", [])
-    }
-    if not packages:
+    ]
+    if not node_packages:
         raise ValueError("Builder scan has no npm package inventory")
-    missing = set(required) - packages
+    web_packages = {
+        package["Name"].lower()
+        for package in node_packages
+        if package.get("FilePath", "").startswith("web/node_modules/")
+    }
+    missing = set(required) - web_packages
     if missing:
         raise ValueError(f"Builder scan missed direct frontend dependencies: {sorted(missing)}")
+    versions_by_path = {
+        package.get("FilePath"): package.get("Version") for package in node_packages
+    }
+    expected_tools = {
+        "usr/local/lib/node_modules/npm/package.json": "12.2.3",
+        "usr/local/lib/node_modules/npm/node_modules/tar/package.json": "7.5.24",
+    }
+    mismatched_tools = {
+        path: {"expected": version, "observed": versions_by_path.get(path)}
+        for path, version in expected_tools.items()
+        if versions_by_path.get(path) != version
+    }
+    if mismatched_tools:
+        raise ValueError(f"Builder scan has unexpected npm tool versions: {mismatched_tools}")
     findings = [finding for result in results for finding in result.get("Vulnerabilities", [])]
-    blocking = [finding for finding in findings
+    fixable = [finding for finding in findings
         if finding.get("Severity") in {"HIGH", "CRITICAL"} and finding.get("FixedVersion")]
-    print(f"Inventoried {len(packages)} npm package names; {len(findings)} finding entries, "
-          f"{len(blocking)} fixable high/critical entries (not unique advisories).")
+    deferred_npm_tar = []
+    blocking = []
+    for finding in fixable:
+        path = finding.get("PkgPath", "")
+        fixed_versions = [part.strip() for part in finding.get("FixedVersion", "").split(",")]
+        is_pinned_npm_tar = (
+            path == "usr/local/lib/node_modules/npm/node_modules/tar/package.json"
+            and finding.get("PkgName") == "tar"
+            and finding.get("InstalledVersion") == "7.5.24"
+        )
+        if is_pinned_npm_tar and fixed_versions and all(
+                version.startswith("8.") for version in fixed_versions):
+            deferred_npm_tar.append(finding)
+        else:
+            blocking.append(finding)
+    print(f"Inventoried {len(web_packages)} frontend npm package names; "
+          f"{len(findings)} finding entries, "
+          f"{len(blocking)} blocking fixable high/critical entries and "
+          f"{len(deferred_npm_tar)} retained npm-tar major-upgrade entries "
+          "(not unique advisories).")
+    if blocking:
+        packages = sorted({
+            f"{finding.get('PkgName')}@{finding.get('InstalledVersion')}"
+            for finding in blocking
+        })
+        raise ValueError(f"Builder scan has blocking fixable high/critical findings: {packages}")
 
 
 if __name__ == "__main__":

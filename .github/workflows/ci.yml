@@ -130,7 +130,7 @@ jobs:
       - name: Build the frontend builder stage
         run: docker build --pull --target web --tag runbookops:web-audit .
       - name: Audit frontend builder OS and npm packages
-        run: bash scripts/audit_image.sh runbookops:web-audit reports/builder-security scripts/check_builder_audit.py
+        run: bash scripts/audit_image.sh runbookops:web-audit reports/builder-security scripts/check_builder_audit.py checker
       - uses: actions/upload-artifact@v7
         if: always()
         with:

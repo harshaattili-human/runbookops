@@ -1,4 +1,16 @@
 FROM node:24-alpine AS web
+ARG NPM_VERSION=12.2.3
+ARG NPM_TAR_VERSION=7.5.24
+# Pin the package manager, then apply the latest compatible tar 7 patch. npm 12
+# has not adopted tar 8, so its major-version findings remain visible in the
+# builder report and are handled by the documented builder policy.
+RUN npm install --global --no-audit --no-fund "npm@${NPM_VERSION}" \
+    && npm install --prefix /tmp/npm-tar --no-audit --no-fund "tar@${NPM_TAR_VERSION}" \
+    && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
+    && cp -a /tmp/npm-tar/node_modules/. /usr/local/lib/node_modules/npm/node_modules/ \
+    && test "$(npm --version)" = "${NPM_VERSION}" \
+    && test "$(node -p \"require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version\")" = "${NPM_TAR_VERSION}" \
+    && rm -rf /tmp/npm-tar
 WORKDIR /web
 COPY frontend/package*.json ./
 RUN npm ci

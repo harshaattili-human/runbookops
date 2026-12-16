@@ -14,7 +14,7 @@ From the repository root, with Docker and Python 3.12:
 docker build --pull --tag runbookops:smoke .
 bash scripts/audit_image.sh runbookops:smoke reports/security
 docker build --pull --target web --tag runbookops:web-audit .
-bash scripts/audit_image.sh runbookops:web-audit reports/builder-security scripts/check_builder_audit.py
+bash scripts/audit_image.sh runbookops:web-audit reports/builder-security scripts/check_builder_audit.py checker
 cd frontend
 npm ci
 npm audit --audit-level=high --json > npm-audit.json
@@ -38,18 +38,32 @@ coverage. The final image has compiled JavaScript, not the npm package tree, so
 CI also builds the exact `web` stage from the Dockerfile and scans its installed
 Alpine packages and npm package metadata. A separate inventory checker requires an
 OS inventory and every direct runtime and development dependency from the lockfile
-root. This catches an empty scan or one that sees the builder OS but misses
-`node_modules`. The builder is not copied into the final runtime image; scanning it
-records build-environment exposure rather than shipped runtime contents.
+root specifically under `/web/node_modules`; a same-named package bundled inside npm
+cannot satisfy that check. It also requires the pinned npm 12.2.3 and nested tar
+7.5.24 paths. This catches an empty scan, a misplaced tool update, or one that sees
+the builder OS but misses the installed frontend tree. The builder is not copied
+into the final runtime image; scanning it records build-environment exposure rather
+than shipped runtime contents.
 
 ## Blocking policy and retained evidence
 
-Trivy writes its unfiltered JSON report first, then runs a high/critical,
-fixed-version-only gate with the same downloaded database. Low/medium/unknown and
-unfixed findings remain in the JSON report, including findings that do not block
-CI. A passing gate therefore does not mean zero vulnerabilities. No CVE ignore
-list is applied. Severity and fixed-version classifications come from the scanner
-and its advisory sources, not an application reachability analysis.
+Trivy writes its unfiltered JSON report first. The runtime image then uses Trivy's
+high/critical, fixed-version-only gate with the same downloaded database. The
+builder checker applies that gate to OS packages, `/web/node_modules`, native tools
+under `/web`, and npm's bundled packages when a compatible fix exists. It retains
+as nonblocking evidence only findings against npm's pinned tar 7.5.24 whose listed
+fixes all require tar 8. A tar 7 fix, a different npm package, a different installed
+version, or an application/OS finding still fails the job. npm 12.2.3 has not
+adopted tar 8; this narrow compatibility boundary avoids pretending that forcing an
+unsupported major into npm is a safe update.
+
+Low/medium/unknown and unfixed findings remain in the JSON report, as do the
+retained npm-tar entries. `blocking-findings.txt` prints every fixable
+high/critical entry even when the builder checker has classified those tar-major
+entries as retained evidence. A passing gate therefore does not mean zero
+vulnerabilities. No scanner CVE ignore list is applied. Severity and fixed-version
+classifications come from the scanner and its advisory sources, not an application
+reachability analysis.
 
 `npm audit` reports all findings and fails for high/critical findings, whether or
 not an automatic fix is offered. Scan, registry, database-download and malformed
@@ -66,7 +80,8 @@ including on failed jobs:
 
 The builder artifact uses the same scanner filenames under its own directory. Its
 image ID identifies the intermediate `web` stage, while the runtime artifact
-identifies the final Python image.
+identifies the final Python image. Read the checker summary with the table: the
+table deliberately contains retained npm-tar major-upgrade findings.
 
 These commands reproduce the procedure, not an immutable result. Base image tags,
 transitive Python resolutions and advisory databases can change. The scanner has a
@@ -305,3 +320,24 @@ resolved versions and fails if either is older than that revision. The scanner
 policy and ignore list remain unchanged. This targeted package update does not prove that every OS package
 is patched, that the advisory was reachable through RunbookOps, or that later image
 and database snapshots will produce the same result.
+
+## Frontend builder boundary — December 16, 2026
+
+The first complete builder scan in
+[run 49841060137](https://github.com/harshaattili-human/runbookops/actions/runs/49841060137)
+failed after the application, browser, Spring-client and lockfile jobs passed. The
+unfiltered artifact contains 60 finding entries: npm's global package tree produced
+22 HIGH and six MEDIUM entries, while TypeScript 7.0.2's native Go compiler produced
+20 HIGH, 11 MEDIUM and one LOW entry. These are package/advisory matches, not 60
+independent or reachable application defects. The scan proved that a zero-result
+lockfile audit does not cover the package manager bundled in a base image or native
+binaries installed from the lockfile.
+
+TypeScript is pinned to the stable classic 6.0.3 compiler, removing that Go binary
+from the installed tree; component tests and the production build pass with it.
+The builder also pins npm 12.2.3 and replaces its tar 7.5.22 bundle with the
+compatible 7.5.24 patch. The scan still retains tar findings whose available fixes
+require tar 8 because npm 12.2.3 has not integrated that major version. They are not
+described as resolved or vulnerability-free. Any compatible tar 7 fix will become
+blocking automatically, and all application, native-tool, other npm-package and OS
+fixable HIGH/CRITICAL entries remain blocking.
