@@ -40,8 +40,10 @@ new dependency or framework without a measured need.
    closes adapter I/O; see [HTTP disconnect checks](client-disconnect.md).
    A [30-second cooperative generation deadline](generation-deadline.md) now closes
    slow HTTP responses, with two per-process slots and immediate busy fallback.
-8. Recheck unresolved OS advisories as base images receive fixes; extend auditing
-   to the Node builder and assess native-library coverage. See the current
+8. Recheck unresolved OS and npm-tool advisories as compatible fixes arrive and
+   assess native-library coverage. The exact Node builder stage now has its own
+   scoped OS/application gate and retains npm's tar-major findings; scanner coverage
+   of inherited native components remains incomplete. See the current
    [image/dependency audit scope](dependency-audits.md).
 9. Extend the recorded walkthrough when new workflows are implemented. The
    [single-file replay](recorded-demo.md) now has an export receipt and offline

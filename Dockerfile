@@ -1,4 +1,16 @@
 FROM node:24-alpine AS web
+ARG NPM_VERSION=12.2.3
+ARG NPM_TAR_VERSION=7.5.24
+# Pin the package manager, then apply the latest compatible tar 7 patch. npm 12
+# has not adopted tar 8, so its major-version findings remain visible in the
+# builder report and are handled by the documented builder policy.
+RUN npm install --global --no-audit --no-fund "npm@${NPM_VERSION}" \
+    && npm install --prefix /tmp/npm-tar --no-audit --no-fund "tar@${NPM_TAR_VERSION}" \
+    && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
+    && cp -a /tmp/npm-tar/node_modules/. /usr/local/lib/node_modules/npm/node_modules/ \
+    && test "$(npm --version)" = "${NPM_VERSION}" \
+    && node -e "if (require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version !== '${NPM_TAR_VERSION}') process.exit(1)" \
+    && rm -rf /tmp/npm-tar
 WORKDIR /web
 COPY frontend/package*.json ./
 RUN npm ci
@@ -8,13 +20,16 @@ RUN npm run build
 FROM python:3.12-slim
 # Apply the distro security fix even while the upstream image tag lags its archive.
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends --only-upgrade libc6 libc-bin zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
-    && dpkg-query -W libc6 libc-bin zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
+    && apt-get install --yes --no-install-recommends --only-upgrade libc6 libc-bin login.defs passwd zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
+    && dpkg-query -W libc6 libc-bin login.defs passwd zlib1g libzstd1 libssl3t64 openssl openssl-provider-legacy \
     && for pkg in libc6 libc-bin; do \
         dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '2.41-12+deb13u6' || exit 1; \
     done \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' zlib1g)" ge '1:1.3.dfsg+really1.3.1-1+deb13u1' \
     && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge '1.5.7+dfsg-1+deb13u1' \
+    && for pkg in login.defs passwd; do \
+        dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '1:4.17.5-0+deb13u1' || exit 1; \
+    done \
     && for pkg in libssl3t64 openssl openssl-provider-legacy; do \
         dpkg --compare-versions "$(dpkg-query -W -f='${Version}' "$pkg")" ge '3.5.10-1~deb13u1' || exit 1; \
     done \
