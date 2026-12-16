@@ -9,7 +9,7 @@ RUN npm install --global --no-audit --no-fund "npm@${NPM_VERSION}" \
     && rm -rf /usr/local/lib/node_modules/npm/node_modules/tar \
     && cp -a /tmp/npm-tar/node_modules/. /usr/local/lib/node_modules/npm/node_modules/ \
     && test "$(npm --version)" = "${NPM_VERSION}" \
-    && test "$(node -p \"require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version\")" = "${NPM_TAR_VERSION}" \
+    && node -e "if (require('/usr/local/lib/node_modules/npm/node_modules/tar/package.json').version !== '${NPM_TAR_VERSION}') process.exit(1)" \
     && rm -rf /tmp/npm-tar
 WORKDIR /web
 COPY frontend/package*.json ./
