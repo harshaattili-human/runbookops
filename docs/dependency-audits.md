@@ -12,6 +12,8 @@ From the repository root, with Docker and Python 3.12:
 ```sh
 docker build --pull --tag runbookops:smoke .
 bash scripts/audit_image.sh runbookops:smoke reports/security
+docker build --pull --target web --tag runbookops:web-audit .
+bash scripts/audit_image.sh runbookops:web-audit reports/builder-security scripts/check_builder_audit.py
 cd frontend
 npm ci
 npm audit --audit-level=high --json > npm-audit.json
@@ -25,13 +27,19 @@ runs as the caller's UID/GID, with Linux capabilities dropped and no-new-privile
 A temporary archive/cache directory is removed on exit. Run from the repository
 root because the inventory check reads the project's runtime requirements.
 
-The image scan includes installed OS packages and Python package metadata,
+The runtime image scan includes installed OS packages and Python package metadata,
 including transitive dependencies. An inventory check rejects a report missing OS
 packages or any direct runtime Python dependency named in `pyproject.toml`. This
 catches an empty or incorrectly scoped scan; it cannot prove complete scanner
 coverage. The final image has compiled JavaScript, not the npm package tree, so
 `npm audit` covers that separate lockfile, including build/test dependencies.
-The Node builder's OS image is not scanned in this increment.
+
+CI also builds the exact `web` stage from the Dockerfile and scans its installed
+Alpine packages and npm package metadata. A separate inventory checker requires an
+OS inventory and every direct runtime and development dependency from the lockfile
+root. This catches an empty scan or one that sees the builder OS but misses
+`node_modules`. The builder is not copied into the final runtime image; scanning it
+records build-environment exposure rather than shipped runtime contents.
 
 ## Blocking policy and retained evidence
 
@@ -45,7 +53,8 @@ and its advisory sources, not an application reachability analysis.
 `npm audit` reports all findings and fails for high/critical findings, whether or
 not an automatic fix is offered. Scan, registry, database-download and malformed
 report errors fail their jobs; they are not treated as clean scans. CI retains
-`image-audit` and `npm-audit` artifacts for 30 days, including on failed jobs:
+`image-audit`, `builder-image-audit` and `npm-audit` artifacts for 30 days,
+including on failed jobs:
 
 - `trivy.json`: detected packages, installed versions and all reported findings.
 - `image-id.json`: the local image content ID; no registry publication is implied.
@@ -53,6 +62,10 @@ report errors fail their jobs; they are not treated as clean scans. CI retains
   scanner version and downloaded database metadata.
 - `blocking-findings.txt`: the filtered image gate's output.
 - `npm-audit.json`: npm findings and dependency counts.
+
+The builder artifact uses the same scanner filenames under its own directory. Its
+image ID identifies the intermediate `web` stage, while the runtime artifact
+identifies the final Python image.
 
 These commands reproduce the procedure, not an immutable result. Base image tags,
 transitive Python resolutions and advisory databases can change. The scanner has a
@@ -65,6 +78,9 @@ This is known-advisory matching. It does not establish exploitability, source-co
 security, malicious-package detection, secret scanning, image signing, license
 compliance, runtime isolation or production readiness. Python's source-built
 interpreter and bundled native libraries may not have complete advisory coverage.
+Likewise, Node's executable and native libraries inherited outside package-manager
+metadata may not map completely to advisories. The separate lockfile audit remains
+useful because its dependency graph and policy differ from an installed-image scan.
 Authentication, rate limits and a separate deployment review remain necessary
 before exposing the application publicly.
 

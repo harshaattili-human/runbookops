@@ -3,6 +3,7 @@
 set -euo pipefail
 image=${1:-runbookops:smoke}
 output=${2:-reports/security}
+inventory_checker=${3:-scripts/check_audit_inventory.py}
 mkdir -p "$(dirname "$output")"
 # Refuse to mix a failed scan with reports from an earlier invocation.
 mkdir "$output"
@@ -26,7 +27,7 @@ scan image --disable-telemetry --input /scan/image.tar --scanners vuln --pkg-typ
   --ignorefile /dev/null --list-all-pkgs --format json --exit-code 0 \
   --output /output/trivy.json
 scan version --format json > "$output/scanner-version.json"
-python scripts/check_audit_inventory.py "$output/trivy.json"
+python "$inventory_checker" "$output/trivy.json"
 # Reuse the same downloaded advisory database for the blocking policy.
 scan image --disable-telemetry --input /scan/image.tar --scanners vuln --pkg-types os,library \
   --ignorefile /dev/null --skip-db-update --severity HIGH,CRITICAL \
