@@ -39,7 +39,7 @@ def test_missing_builder_scan_coverage_fails(value):
 
 
 def test_missing_scoped_direct_dependency_fails():
-    with pytest.raises(ValueError, match="@playwright/test"):
+    with pytest.raises(ValueError, match="@types/node"):
         audit.check_inventory(report(), {"react", "@playwright/test", "@types/node"})
 
 
