@@ -1,7 +1,8 @@
 # Dependency and image audits
 
 Runtime smoke tests check behavior, not known dependency advisories. The container
-job now scans the exact locally built image after its HTTP/restart checks. The
+job scans the exact locally built runtime image and frontend builder stage after
+its HTTP/restart checks. The
 separate dependency job audits the frontend lockfile, including development tools.
 Neither job deploys an image or sends application data to a service.
 
@@ -286,3 +287,21 @@ allowed. See Debian's [first advisory](https://security-tracker.debian.org/track
 and [second advisory](https://security-tracker.debian.org/tracker/CVE-2026-124709).
 The existing scanner still evaluates the resulting image without exceptions.
 Package matches do not establish that the application exercised the affected code.
+
+## Shadow runtime packages — December 16, 2026
+
+The first run for this builder-audit change stopped at the unchanged runtime image
+gate before the builder scan, after all application and characterization checks
+passed. Trivy reported two fixable HIGH entries for CVE-2026-150246: the
+`login.defs` and `passwd` binary-package records
+both came from Debian's Shadow source package at `1:4.17.4-2`. They are two scanner
+entries for one advisory, not two independent vulnerabilities. The failed run and
+unfiltered image artifact remain part of the evidence.
+
+Debian [DSA-6714-1](https://security-tracker.debian.org/tracker/DSA-6714-1)
+lists `1:4.17.5-0+deb13u1` as the Trixie security fix. The runtime build now
+upgrades the installed `login.defs` and `passwd` packages together, prints their
+resolved versions and fails if either is older than that revision. The scanner
+policy and ignore list remain unchanged. This targeted package update does not prove that every OS package
+is patched, that the advisory was reachable through RunbookOps, or that later image
+and database snapshots will produce the same result.

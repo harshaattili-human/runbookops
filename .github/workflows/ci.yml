@@ -127,14 +127,6 @@ jobs:
           path: artifacts/corpus-container.json
           if-no-files-found: error
           retention-days: 30
-      - name: Audit installed OS and Python packages
-        run: bash scripts/audit_image.sh
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: image-audit
-          path: reports/security/
-          retention-days: 30
       - name: Build the frontend builder stage
         run: docker build --pull --target web --tag runbookops:web-audit .
       - name: Audit frontend builder OS and npm packages
@@ -144,6 +136,14 @@ jobs:
         with:
           name: builder-image-audit
           path: reports/builder-security/
+          retention-days: 30
+      - name: Audit installed OS and Python packages
+        run: bash scripts/audit_image.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: image-audit
+          path: reports/security/
           retention-days: 30
   browser:
     runs-on: ubuntu-latest
