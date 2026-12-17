@@ -357,3 +357,18 @@ the exact job rerun passed without a source change. The builder and runtime audi
 artifacts retain the unfiltered results, scanner metadata and image identities for
 30 days. These are dated advisory matches for the tested images, not a claim that
 the images are vulnerability-free or that every reported package path is reachable.
+
+## Vite development-server advisory — December 17, 2026
+
+The first API-taxonomy experiment run failed only its unchanged lockfile gate after
+npm published GHSA-p4f5-76q4-ffq7. The audit classified Vite 8.3.5 as CRITICAL in
+the affected `>=8.3.0 <8.3.7` range and identified a network-exposed development-
+server remote-code-execution path. The
+[failed audit artifact](https://github.com/harshaattili-human/runbookops/actions/runs/50077371261/artifacts/17127262634)
+retains npm's complete JSON result for 30 days.
+
+Vite is now pinned to 8.4.4, the non-major fix npm selected for the direct dependency.
+The lockfile also records Vite's current Rolldown, PostCSS and platform-specific
+optional packages. Local `npm audit --audit-level=high` reported zero entries after
+the update. The gate remains unchanged and hosted build/browser checks must still
+pass; this dated advisory lookup is not a vulnerability-free or reachability claim.
