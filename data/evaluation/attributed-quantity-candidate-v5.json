@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "candidate": "require an applicable entity-setting-quantity relation in cited evidence",
+  "development": {
+    "fixture": "data/diagnostics/attributed-quantity-development.json",
+    "fixture_sha256": "a92360cbd7e671f909fd7106eabd8d7e177fdb83d727768874ab854264b2fbf7",
+    "report": "reports/attributed-quantity-development.json",
+    "report_sha256": "166b74e89c4c336426d258985c2b991fe9df9a1639449aeca7613a3356bc082f",
+    "pair_correct": "10/10"
+  },
+  "validation_expectation": {
+    "baseline_unsupported_answered": "6/10",
+    "candidate_unsupported_answered": "4/10",
+    "baseline_expected_top_and_answered": "10/10",
+    "candidate_expected_top_and_answered": "10/10",
+    "baseline_evidence_supported_and_answered": "6/10",
+    "candidate_evidence_supported_and_answered": "6/10",
+    "holdout_queries_scored": 0
+  },
+  "sha256": {
+    "backend/runbookops/attributed_quantity.py": "e42a8d4b8ba6c4153dd7d433f8518a2b603c63d870e343984d31696cbbd5293a",
+    "backend/runbookops/quantity_probe.py": "e8fbc030d7cc241377097ef80f67ad089dff78fa15670aad13a75f9022be63a4",
+    "backend/runbookops/information_answerability_v4.py": "b55abd02ac2a5249823b8b4a0b1502faa87fdcd45e46bc22cde47d4fa08f10ce",
+    "backend/runbookops/service.py": "d746e50efd61bd15a5820fdb0adc824ddb5f7a79e71ac224752a0193e8bcf0a2",
+    "backend/runbookops/retrieval.py": "789bebbc9f98aec3d10cb10ab97b9b5d49069ead98b88539ccd088f974c73b3b",
+    "backend/runbookops/evidence_metrics.py": "8d4318c325e785e5553674f9b45672a648ff32fb973db74352aa9b866e864585",
+    "backend/runbookops/passage_validation.py": "81975df4b64cb418ad33f77d27529543f374f88a98b4a820376270f1bc2f7482",
+    "backend/runbookops/information_dataset.py": "643d46ca821065096bb86dc257a94c874e69e9cf9b02aef8a370ba253f0e4019",
+    "backend/runbookops/classifier.py": "db0bb7f5a79888d65181cfc0603b5cb9f18bb49f6f1ed10dbd58b40f75a6f951",
+    "data/evaluation/information-manifest-v5.json": "3f2d548e6433c037ed626763472b4feee36e3309565a659ed66907123549a4db",
+    "reports/passage-validation-v5-baseline.json": "db9098dda34c56370eeab3ac21cfa2c322e4d9d4cf835654102a9cc1225495f4"
+  }
+}

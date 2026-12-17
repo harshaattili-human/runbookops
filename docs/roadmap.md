@@ -4,9 +4,11 @@ Pick one coherent improvement at a time. Record the problem, validation method,
 result, and any remaining limitation. Prefer a reproducible result to adding a
 new dependency or framework without a measured need.
 
-1. Evaluate a passage-aware answerability method using the unscored holdout from the
-   [v5 evidence-span freeze](information-type-v5.md). Publish the validation candidate
-   and evaluator before the single holdout comparison. The
+1. Evaluate the fixed [attributed-quantity candidate](attributed-quantity-v5.md)
+   using the unscored holdout from the [v5 evidence-span freeze](information-type-v5.md).
+   Its candidate, evaluator and validation decisions are published; first publish a
+   holdout configuration pinning that merged checkpoint, then make the single joint
+   comparison without changing the rule. The
    [v4 request-target guard](request-target-guard.md) is now integrated without rule
    changes: the single holdout preserved 10/10 supported answers but still answered
    5/10 unsupported requests. V4 is exposed and cannot select improvements. Preserve

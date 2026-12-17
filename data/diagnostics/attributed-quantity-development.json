@@ -1,0 +1,82 @@
+[
+  {
+    "id": "worker-timeout",
+    "query": "Report the configured connection timeout for the export worker.",
+    "supported": "The archive worker opens connections with a timeout of 30 ms. The export worker opens connections with a timeout of 75 ms.",
+    "value": "75 ms",
+    "unsupported": "The archive worker opens connections with a timeout of 75 ms. The export worker inherits its setting from an unavailable profile.",
+    "contrast": "different component"
+  },
+  {
+    "id": "client-operation",
+    "query": "What is the configured read timeout on the catalog client?",
+    "supported": "The catalog client's active profile sets the read timeout to 900 ms.",
+    "value": "900 ms",
+    "unsupported": "The catalog client's active profile sets the request timeout to 900 ms.",
+    "contrast": "different timeout setting"
+  },
+  {
+    "id": "active-heap",
+    "query": "Give the current heap limit for the report indexer.",
+    "supported": "The retired report indexer used a 192 MiB heap. Its active replacement caps the heap at 320 MiB.",
+    "value": "320 MiB",
+    "unsupported": "The retired report indexer capped the heap at 320 MiB. Its active replacement reads the limit from another file.",
+    "contrast": "retired value"
+  },
+  {
+    "id": "applied-request",
+    "query": "Show the configured request timeout for the billing import endpoint.",
+    "supported": "The applied billing import endpoint override sets its request timeout to 14 seconds.",
+    "value": "14 seconds",
+    "unsupported": "A sample billing import endpoint override sets its request timeout to 14 seconds.",
+    "contrast": "sample only"
+  },
+  {
+    "id": "negated-memory",
+    "query": "State the configured memory limit for the media archiver.",
+    "supported": "The active media archiver profile specifies a memory limit of 3 GiB.",
+    "value": "3 GiB",
+    "unsupported": "The active media archiver profile rules out a memory limit of 3 GiB and omits the selected limit.",
+    "contrast": "negated value"
+  },
+  {
+    "id": "usage-versus-limit",
+    "query": "Return the actual memory limit for the preview renderer.",
+    "supported": "The preview renderer used 110 MiB during capture. Its applied profile caps memory at 160 MiB.",
+    "value": "160 MiB",
+    "unsupported": "The preview renderer used 160 MiB during capture. Its applied profile is unavailable.",
+    "contrast": "observed usage"
+  },
+  {
+    "id": "dimension",
+    "query": "Provide the configured timeout for the catalog metadata request.",
+    "supported": "The catalog metadata request is configured to time out after 4 seconds.",
+    "value": "4 seconds",
+    "unsupported": "The catalog metadata request has a response buffer of 4 MiB. Its timeout comes from another profile.",
+    "contrast": "wrong dimension"
+  },
+  {
+    "id": "missing-value",
+    "query": "Report the configured read timeout on the audit reader.",
+    "supported": "The audit reader's configured read timeout is set to 6 seconds.",
+    "value": "6 seconds",
+    "unsupported": "The audit reader's configured read timeout is set in a profile that is not included.",
+    "contrast": "value omitted"
+  },
+  {
+    "id": "near-name",
+    "query": "Report the configured connection timeout for the event publisher.",
+    "supported": "The event consumer opens connections with a timeout of 25 ms. The event publisher opens connections with a timeout of 65 ms.",
+    "value": "65 ms",
+    "unsupported": "The event consumer opens connections with a timeout of 65 ms. The event publisher profile omits the timeout.",
+    "contrast": "nearby component"
+  },
+  {
+    "id": "different-client",
+    "query": "What is the configured read timeout on the pricing client?",
+    "supported": "The inventory client sets its read timeout to 500 ms. The pricing client sets its read timeout to 800 ms.",
+    "value": "800 ms",
+    "unsupported": "The inventory client sets its read timeout to 800 ms. The pricing client sets only a write timeout.",
+    "contrast": "different client"
+  }
+]

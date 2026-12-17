@@ -12,7 +12,7 @@ is a local prototype. It has not been used to resolve production incidents.
 | Runbook retrieval | [Retriever](../backend/runbookops/retrieval.py): Markdown sections, BM25/cosine ranking, line references | [Source-line and unrelated-query checks](../tests/test_triage.py); only a small lexical corpus is evaluated |
 | Source identity | SHA-256 of indexed document text; optional expected-hash check; [served corpus identity](corpus-identity.md) | [Snapshot and version-mismatch tests](../tests/test_source_versions.py); workbench refuses changed or removed versions; automatic refresh remains pending |
 | HTTP boundary | [API](../backend/runbookops/api.py): length validation, rejected extra fields, known-runbook lookup | Invalid inputs and unknown runbooks are tested; authentication and tenant isolation are absent |
-| Answerability and construction | [Service](../backend/runbookops/service.py): document-coverage and fixed request-target gates, exact source extraction, optional Ollama synthesis over HTTPX2, citation-ID validation | [v4 runtime guard](request-target-guard.md) is integrated; v3 was rejected and v5 passage probes remain offline; the [transport migration](httpx2-migration.md) preserves the provider boundary |
+| Answerability and construction | [Service](../backend/runbookops/service.py): document-coverage and fixed request-target gates, exact source extraction, optional Ollama synthesis over HTTPX2, citation-ID validation | [v4 runtime guard](request-target-guard.md) is integrated; v3 was rejected and the fixed [v5 attributed-quantity candidate](attributed-quantity-v5.md) remains offline with its holdout unscored; the [transport migration](httpx2-migration.md) preserves the provider boundary |
 | Investigation interface | [React workbench](../frontend/src/main.tsx): sample inputs, routing signals, source inspection, evaluation view | [Component interactions](../frontend/src/main.test.tsx) plus [live browser checks](browser-checks.md) cover source focus/scrolling, version checks, navigation and narrow layouts; assistive-technology and physical-device verification remain pending |
 | Repeatability | [CI workflow](../.github/workflows/ci.yml), dependency manifests, [evaluation report](../reports/evaluation.json) | Separate [container checks](container-checks.md) exercise the packaged UI/API, non-root read-only operation, health and restart; the separate mounted-release rehearsal checks selection, version conflicts and explicit rollback; no deployment or load claim |
 | Java integration | [Spring Boot client](spring-client.md): typed extractive/abstained results, response request IDs and versioned source inspection | Loopback failure fixtures and live FastAPI contract checks; synchronous calls with connect/read inactivity timeouts, no whole-request deadline |
@@ -150,10 +150,11 @@ The [model card](model-card.md) describes thresholds and limitations.
 
 ## What needs evidence next
 
-1. Develop a passage-aware candidate on [v5 validation](information-type-v5.md),
-   comparing with the current runtime including v4. V1–v4 holdouts are exposed;
-   v5 holdout remains unscored. Publish the fixed candidate, evaluator and full
-   validation evidence before the protocol’s single joint holdout comparison.
+1. Publish a holdout configuration pinning the merged
+   [v5 attributed-quantity candidate](attributed-quantity-v5.md), evaluator and
+   validation receipt, then make the protocol's single joint holdout comparison.
+   V1–v4 holdouts are exposed; v5 remains unscored at this checkpoint. Do not change
+   the candidate from its future holdout failures.
    The [pair-omission diagnostic](passage-coverage-v5.md#pair-omission-sensitivity--november-22-2026)
    did not preserve the whole-query probe’s validation gain; neither coverage
    variant is promoted. Correct-document ranking alone is not passage support.
@@ -223,9 +224,10 @@ a preregistered passage-level comparison against the current runtime. Integrity
 checks were implemented without inference at that checkpoint. The subsequent
 validation-only baseline below makes no improvement claim.
 
-The [v5 validation runner](information-type-v5.md#validation-baseline-receipt) now
-checks returned passage bytes and reports cited-span coverage separately from
-correct-document answers. It does not implement a candidate or score holdout.
+The [v5 validation runner](information-type-v5.md#validation-baseline-receipt) checks
+returned passage bytes and reports cited-span coverage separately from
+correct-document answers. The later [attributed-quantity candidate](attributed-quantity-v5.md)
+has a separate validation-only evaluator; neither command scores holdout.
 
 The [v5 coverage probe](passage-coverage-v5.md) separates offline threshold selection
 from runtime and held-out evaluation. Inspect the full threshold sweep and the

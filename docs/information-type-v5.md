@@ -66,8 +66,9 @@ wrong-document, uncited, disjoint/adjacent/overlapping and invalid evidence path
 These fixtures do not load or score either v5 split. The helper trusts coordinates
 from the retained response; the future evaluator must verify corpus/code hashes
 and retain text. It does not prove that generated prose is faithful to those spans.
-The validation-only baseline runner is implemented; candidate comparison and
-holdout inference remain planned.
+The validation-only baseline runner and one fixed
+[attributed-quantity candidate](attributed-quantity-v5.md) are implemented.
+Holdout inference remains unscored.
 
 ## Preregistered comparison
 
@@ -152,5 +153,5 @@ scoring on this authored suite, not real-world error prevalence.
 
 The checked-in receipt preserves this observation beyond CI artifact expiry. New
 runs write new files; do not replace it silently or treat repeated validation runs
-as independent evidence. Develop the next candidate on validation only, with the
-existing ranking fixed as required by the preregistered protocol.
+as independent evidence. The fixed attributed-quantity follow-up keeps the existing
+ranking and publishes its validation decisions separately before any holdout score.
