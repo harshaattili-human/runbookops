@@ -16,7 +16,9 @@ downloaded model weights. Learned weights are reconstructed rather than loaded
 from an untrusted pickle.
 
 `api-security` combines authentication and API reliability for this small initial
-taxonomy. Separating those categories is a planned improvement.
+taxonomy. A grouped [six-label split experiment](taxonomy-split.md) was rejected:
+the proposed reliability class had 0.000 F1 across held-out scenario groups. The
+runtime keeps the broader label until a more diverse dataset can test the boundary.
 
 Routing abstains if no features match, the top score is below 0.40, the top-two
 score gap is below 0.08, or retrieval finds no evidence. These are heuristic

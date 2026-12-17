@@ -1,0 +1,474 @@
+{
+  "status": "rejected; runtime taxonomy unchanged",
+  "dataset": {
+    "kind": "synthetic, AI-assisted, illustrative only",
+    "samples": 90,
+    "scenarios": 30,
+    "sha256": "1f573d761a7e1a404ec94bdda62fd9cc1884a9dadd57b26aa4b2dddb2fade457"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "scikit_learn": "1.8.0"
+  },
+  "protocol": {
+    "split": "3-fold stratified scenario-grouped cross-validation",
+    "same_rows_and_candidate_selected_folds": true,
+    "candidate_mapping": {
+      "api-access": [
+        "api-security-audience",
+        "api-security-expiry",
+        "api-security-permissions"
+      ],
+      "api-reliability": [
+        "api-security-circuit",
+        "api-security-rotation",
+        "api-security-timeouts"
+      ]
+    },
+    "runtime_changed": false
+  },
+  "original_taxonomy": {
+    "labels": [
+      "api-security",
+      "database",
+      "deployment",
+      "messaging",
+      "workflow"
+    ],
+    "macro_f1": 0.9132902391725921,
+    "confusion_matrix": [
+      [
+        16,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        16,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        16,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0,
+        17,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        17
+      ]
+    ],
+    "per_class": {
+      "api-security": {
+        "precision": 0.7619047619047619,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.8205128205128205,
+        "support": 18.0
+      },
+      "database": {
+        "precision": 0.8888888888888888,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.8888888888888888,
+        "support": 18.0
+      },
+      "deployment": {
+        "precision": 1.0,
+        "recall": 0.8888888888888888,
+        "f1-score": 0.9411764705882353,
+        "support": 18.0
+      },
+      "messaging": {
+        "precision": 1.0,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.9714285714285714,
+        "support": 18.0
+      },
+      "workflow": {
+        "precision": 0.9444444444444444,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.9444444444444444,
+        "support": 18.0
+      },
+      "accuracy": 0.9111111111111111,
+      "macro avg": {
+        "precision": 0.919047619047619,
+        "recall": 0.9111111111111111,
+        "f1-score": 0.9132902391725921,
+        "support": 90.0
+      },
+      "weighted avg": {
+        "precision": 0.9190476190476191,
+        "recall": 0.9111111111111111,
+        "f1-score": 0.9132902391725921,
+        "support": 90.0
+      }
+    }
+  },
+  "candidate_taxonomy": {
+    "labels": [
+      "api-access",
+      "api-reliability",
+      "database",
+      "deployment",
+      "messaging",
+      "workflow"
+    ],
+    "macro_f1": 0.701798805746174,
+    "confusion_matrix": [
+      [
+        4,
+        2,
+        1,
+        2,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        4,
+        0,
+        2,
+        2
+      ],
+      [
+        0,
+        1,
+        17,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        17,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        18,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        18
+      ]
+    ],
+    "per_class": {
+      "api-access": {
+        "precision": 0.8,
+        "recall": 0.4444444444444444,
+        "f1-score": 0.5714285714285714,
+        "support": 9.0
+      },
+      "api-reliability": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1-score": 0.0,
+        "support": 9.0
+      },
+      "database": {
+        "precision": 0.7727272727272727,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.85,
+        "support": 18.0
+      },
+      "deployment": {
+        "precision": 0.8947368421052632,
+        "recall": 0.9444444444444444,
+        "f1-score": 0.918918918918919,
+        "support": 18.0
+      },
+      "messaging": {
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1-score": 0.9473684210526315,
+        "support": 18.0
+      },
+      "workflow": {
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "f1-score": 0.9230769230769231,
+        "support": 18.0
+      },
+      "accuracy": 0.8222222222222222,
+      "macro avg": {
+        "precision": 0.7041011619958989,
+        "recall": 0.7222222222222222,
+        "f1-score": 0.701798805746174,
+        "support": 90.0
+      },
+      "weighted avg": {
+        "precision": 0.7649213943950787,
+        "recall": 0.8222222222222222,
+        "f1-score": 0.7850157097525519,
+        "support": 90.0
+      }
+    },
+    "errors": [
+      {
+        "id": "database-transaction-1",
+        "scenario": "database-transaction",
+        "text": "A database transaction stays open while waiting on a remote service.",
+        "expected": "database",
+        "predicted": "api-reliability"
+      },
+      {
+        "id": "deployment-oom-2",
+        "scenario": "deployment-oom",
+        "text": "Pod memory usage climbs until Kubernetes restarts the process.",
+        "expected": "deployment",
+        "predicted": "workflow"
+      },
+      {
+        "id": "api-security-expiry-1",
+        "scenario": "api-security-expiry",
+        "text": "REST requests return HTTP 401 because JWT tokens expired.",
+        "expected": "api-access",
+        "predicted": "api-reliability"
+      },
+      {
+        "id": "api-security-expiry-2",
+        "scenario": "api-security-expiry",
+        "text": "API authentication fails after the bearer token expiry time.",
+        "expected": "api-access",
+        "predicted": "api-reliability"
+      },
+      {
+        "id": "api-security-audience-3",
+        "scenario": "api-security-audience",
+        "text": "Authentication configuration does not match the token audience.",
+        "expected": "api-access",
+        "predicted": "deployment"
+      },
+      {
+        "id": "api-security-permissions-1",
+        "scenario": "api-security-permissions",
+        "text": "The API returns 403 to authenticated callers missing a permission.",
+        "expected": "api-access",
+        "predicted": "deployment"
+      },
+      {
+        "id": "api-security-permissions-3",
+        "scenario": "api-security-permissions",
+        "text": "REST access is forbidden because the caller lacks the required scope.",
+        "expected": "api-access",
+        "predicted": "database"
+      },
+      {
+        "id": "api-security-rotation-1",
+        "scenario": "api-security-rotation",
+        "text": "JWT signature verification fails after signing-key rotation.",
+        "expected": "api-reliability",
+        "predicted": "workflow"
+      },
+      {
+        "id": "api-security-rotation-2",
+        "scenario": "api-security-rotation",
+        "text": "API authentication uses an old cached signing key.",
+        "expected": "api-reliability",
+        "predicted": "workflow"
+      },
+      {
+        "id": "api-security-rotation-3",
+        "scenario": "api-security-rotation",
+        "text": "The token verifier cannot refresh its signing-key discovery document.",
+        "expected": "api-reliability",
+        "predicted": "api-access"
+      },
+      {
+        "id": "api-security-timeouts-1",
+        "scenario": "api-security-timeouts",
+        "text": "REST downstream calls return 504 after a read timeout.",
+        "expected": "api-reliability",
+        "predicted": "database"
+      },
+      {
+        "id": "api-security-timeouts-2",
+        "scenario": "api-security-timeouts",
+        "text": "The API gateway times out waiting for the remote service.",
+        "expected": "api-reliability",
+        "predicted": "database"
+      },
+      {
+        "id": "api-security-timeouts-3",
+        "scenario": "api-security-timeouts",
+        "text": "HTTP request latency exceeds the client time budget.",
+        "expected": "api-reliability",
+        "predicted": "database"
+      },
+      {
+        "id": "api-security-circuit-1",
+        "scenario": "api-security-circuit",
+        "text": "The API circuit breaker remains open after downstream failures.",
+        "expected": "api-reliability",
+        "predicted": "messaging"
+      },
+      {
+        "id": "api-security-circuit-2",
+        "scenario": "api-security-circuit",
+        "text": "REST retries amplify requests to a failing dependency.",
+        "expected": "api-reliability",
+        "predicted": "messaging"
+      },
+      {
+        "id": "api-security-circuit-3",
+        "scenario": "api-security-circuit",
+        "text": "HTTP fallback reports failure while the circuit is open.",
+        "expected": "api-reliability",
+        "predicted": "database"
+      }
+    ]
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "train_scenarios": [
+        "api-security-circuit",
+        "api-security-expiry",
+        "api-security-permissions",
+        "api-security-timeouts",
+        "database-deadlock",
+        "database-locks",
+        "database-pool",
+        "database-slow-query",
+        "deployment-config",
+        "deployment-image",
+        "deployment-oom",
+        "deployment-probe",
+        "messaging-duplicate",
+        "messaging-poison",
+        "messaging-retry",
+        "messaging-schema",
+        "workflow-correlation",
+        "workflow-jobs",
+        "workflow-version",
+        "workflow-worker"
+      ],
+      "test_scenarios": [
+        "api-security-audience",
+        "api-security-rotation",
+        "database-leak",
+        "database-transaction",
+        "deployment-crash",
+        "deployment-resources",
+        "messaging-lag",
+        "messaging-rebalance",
+        "workflow-gateway",
+        "workflow-timer"
+      ],
+      "train_samples": 60,
+      "test_samples": 30
+    },
+    {
+      "fold": 2,
+      "train_scenarios": [
+        "api-security-audience",
+        "api-security-circuit",
+        "api-security-expiry",
+        "api-security-rotation",
+        "database-leak",
+        "database-pool",
+        "database-slow-query",
+        "database-transaction",
+        "deployment-config",
+        "deployment-crash",
+        "deployment-image",
+        "deployment-resources",
+        "messaging-lag",
+        "messaging-poison",
+        "messaging-rebalance",
+        "messaging-schema",
+        "workflow-correlation",
+        "workflow-gateway",
+        "workflow-jobs",
+        "workflow-timer"
+      ],
+      "test_scenarios": [
+        "api-security-permissions",
+        "api-security-timeouts",
+        "database-deadlock",
+        "database-locks",
+        "deployment-oom",
+        "deployment-probe",
+        "messaging-duplicate",
+        "messaging-retry",
+        "workflow-version",
+        "workflow-worker"
+      ],
+      "train_samples": 60,
+      "test_samples": 30
+    },
+    {
+      "fold": 3,
+      "train_scenarios": [
+        "api-security-audience",
+        "api-security-permissions",
+        "api-security-rotation",
+        "api-security-timeouts",
+        "database-deadlock",
+        "database-leak",
+        "database-locks",
+        "database-transaction",
+        "deployment-crash",
+        "deployment-oom",
+        "deployment-probe",
+        "deployment-resources",
+        "messaging-duplicate",
+        "messaging-lag",
+        "messaging-rebalance",
+        "messaging-retry",
+        "workflow-gateway",
+        "workflow-timer",
+        "workflow-version",
+        "workflow-worker"
+      ],
+      "test_scenarios": [
+        "api-security-circuit",
+        "api-security-expiry",
+        "database-pool",
+        "database-slow-query",
+        "deployment-config",
+        "deployment-image",
+        "messaging-poison",
+        "messaging-schema",
+        "workflow-correlation",
+        "workflow-jobs"
+      ],
+      "train_samples": 60,
+      "test_samples": 30
+    }
+  ],
+  "decision": "Reject the split for runtime use: the existing sparse training data does not generalize the new API reliability class across held-out scenario groups.",
+  "limitations": [
+    "The same authored synthetic descriptions are reused; this is not a fresh holdout.",
+    "The candidate folds each contain one scenario per new API class, so results are sensitive to three scenario families.",
+    "Forced-label macro F1 does not measure abstention, retrieval or end-to-end answerability.",
+    "No new incidents were authored and no production or employer data was used."
+  ]
+}

@@ -73,6 +73,8 @@ jobs:
       - name: Evaluate the v4 validation candidate without holdout access
         run: python -m runbookops.request_target
       - run: python -m runbookops.evaluate
+      - name: Reproduce the rejected API taxonomy split
+        run: python -m runbookops.taxonomy_experiment
       - run: python -m runbookops.benchmark --split validation
       - run: python -m runbookops.answerability --split validation
       - run: python -m runbookops.passage_answerability --split validation
