@@ -65,8 +65,4 @@ The v4 holdout is also exposed after its single joint score. Its evaluator is an
 explicit regression command, excluded from CI. Do not change the candidate or
 labels using v4 holdout outcomes.
 
-The v5 holdout remains unscored. CI may reproduce the attributed-quantity candidate
-on validation, but must not pass `--allow-holdout`. Before the one permitted joint
-holdout score, publish a configuration that pins the merged candidate, evaluator and
-validation receipt. Preserve that first score and use a new frozen holdout for later
-rule changes.
+The v5 holdout is exposed after the [single joint score](docs/attributed-quantity-v5.md). CI may reproduce the attributed-quantity candidate on validation, but must not pass `--allow-holdout` or run the first-score wrapper. Preserve the receipt and use a new frozen holdout for later rule changes.

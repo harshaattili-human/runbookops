@@ -62,5 +62,5 @@ matched literal is the requested value.
 
 The later [attributed-quantity candidate](attributed-quantity-v5.md) requires the
 requested component, setting and an applicable configuration relation around the
-numeric value. It is published with validation-only evidence; the application is
-unchanged and the v5 holdout remains unscored.
+numeric value. Its single held-out comparison changed no decisions. The application
+is unchanged; the holdout is exposed.

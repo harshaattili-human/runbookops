@@ -51,11 +51,36 @@ supported counts do not measure false refusals for supported quantity questions.
 The separate development pairs cover that mechanism but are authored, not
 independent evidence.
 
-The v5 holdout remains unscored. The checked-in configuration and evaluator refuse
-holdout access unless a future command supplies an explicit opt-in. Before any such
-score, publish a holdout configuration that pins this validation receipt and the
-merged evaluator. Then run the baseline and this exact candidate jointly once,
-retain every failure, and do not modify the rule from that result.
+## Held-out result — December 17, 2026
+
+The [publication pin](../data/evaluation/attributed-quantity-holdout-v5.json) was
+published in commit [`7ed3930`](https://github.com/harshaattili-human/runbookops/commit/7ed39302fd4570d967fb2084ac72270f10d5d20a)
+before running the fixed comparison from merged checkpoint `cdf9f02057a19680b463229e335f23fad3cf0aae`.
+The [first-score receipt](../reports/attributed-quantity-holdout-v5.json) records
+all 20 queries (ten same-author synthetic pairs), the exact environment and input
+hashes. The command was `PYTHONPATH=backend python scripts/score_quantity_holdout_v5.py --confirm-first-score`
+with installed dependencies on the verified checkout. It reserves the receipt path
+before inference and refuses to replace it. Do not rerun it on this exposed suite.
+Python 3.12.16, scikit-learn 1.8.0, NumPy 2.3.5, FastAPI 0.142.2 and HTTPX2 2.16.0
+ran on Linux x86_64/glibc 2.41.
+
+| Policy | Supported answered | Expected document and answered | Cited span covered and answered | Unsupported answered | Fully correct pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current runtime | 10/10 | 10/10 | 6/10 | 5/10 | 3/10 |
+| Fixed candidate | 10/10 | 10/10 | 6/10 | 5/10 | 3/10 |
+
+The rule recognized no duration or memory request in the held-out queries. It
+changed no decisions. The five unsupported answers (IDs 02, 05, 06, 08, 10) ask for
+a cache interval, a private message body, heap-dump object values, an image digest
+and database repair SQL, respectively. The supported passage misses are IDs 02
+(auth-tokens, required line 12, cited 5–7), 04 (database-pool, 9 vs 5–7), 09
+(workflow-jobs, 10 vs 5–7), and 10 (workflow-routing, 10 vs 5–7).
+
+**Decision:** the candidate did not meet the preregistered adoption criterion and
+remains offline. This holdout did not exercise its proposed quantity gate, so it
+cannot establish the gate's held-out effectiveness or false-refusal rate. V5 is
+now exposed. Use a separately frozen suite for future changes; the runtime,
+corpus, classifier and ranking are unchanged.
 
 ## Reproduce validation only
 

@@ -6,7 +6,7 @@ This page lists current product and evidence gaps. Detailed experiment records r
 
 The retriever can rank the expected runbook first while the cited passage misses the sentence that answers the request. The recorded `database-pool` case demonstrates this directly. In the `pod-startup` case, the annotated answer is absent from all returned cards.
 
-The current runtime is unchanged by the validation-only passage candidates. The v5 holdout remains unscored while candidate selection continues on validation. See [passage inspection](inspecting-passages.md), [the frozen dataset](information-type-v5.md), and [the latest negative experiment](passage-coverage-v5.md).
+The current runtime is unchanged by the validation-only passage candidates. The [v5 holdout comparison](attributed-quantity-v5.md) changed no decisions; the candidate remains offline and v5 is exposed. See [passage inspection](inspecting-passages.md), [the frozen dataset](information-type-v5.md), and [the latest negative experiment](passage-coverage-v5.md).
 
 ## Retrieval is lexical
 

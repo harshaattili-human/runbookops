@@ -12,7 +12,7 @@ is a local prototype. It has not been used to resolve production incidents.
 | Runbook retrieval | [Retriever](../backend/runbookops/retrieval.py): Markdown sections, BM25/cosine ranking, line references | [Source-line and unrelated-query checks](../tests/test_triage.py); only a small lexical corpus is evaluated |
 | Source identity | SHA-256 of indexed document text; optional expected-hash check; [served corpus identity](corpus-identity.md) | [Snapshot and version-mismatch tests](../tests/test_source_versions.py); workbench refuses changed or removed versions; automatic refresh remains pending |
 | HTTP boundary | [API](../backend/runbookops/api.py): length validation, rejected extra fields, known-runbook lookup | Invalid inputs and unknown runbooks are tested; authentication and tenant isolation are absent |
-| Answerability and construction | [Service](../backend/runbookops/service.py): document-coverage and fixed request-target gates, exact source extraction, optional Ollama synthesis over HTTPX2, citation-ID validation | [v4 runtime guard](request-target-guard.md) is integrated; v3 was rejected and the fixed [v5 attributed-quantity candidate](attributed-quantity-v5.md) remains offline with its holdout unscored; the [transport migration](httpx2-migration.md) preserves the provider boundary |
+| Answerability and construction | [Service](../backend/runbookops/service.py): document-coverage and fixed request-target gates, exact source extraction, optional Ollama synthesis over HTTPX2, citation-ID validation | [v4 runtime guard](request-target-guard.md) is integrated; v3 was rejected and the fixed [v5 attributed-quantity candidate](attributed-quantity-v5.md) was rejected after an unchanged held-out result; the [transport migration](httpx2-migration.md) preserves the provider boundary |
 | Investigation interface | [React workbench](../frontend/src/main.tsx): sample inputs, routing signals, source inspection, evaluation view | [Component interactions](../frontend/src/main.test.tsx) plus [live browser checks](browser-checks.md) cover source focus/scrolling, version checks, navigation and narrow layouts; assistive-technology and physical-device verification remain pending |
 | Repeatability | [CI workflow](../.github/workflows/ci.yml), dependency manifests, [evaluation report](../reports/evaluation.json) | Separate [container checks](container-checks.md) exercise the packaged UI/API, non-root read-only operation, health and restart; the separate mounted-release rehearsal checks selection, version conflicts and explicit rollback; no deployment or load claim |
 | Java integration | [Spring Boot client](spring-client.md): typed extractive/abstained results, response request IDs and versioned source inspection | Loopback failure fixtures and live FastAPI contract checks; synchronous calls with connect/read inactivity timeouts, no whole-request deadline |
@@ -150,11 +150,9 @@ The [model card](model-card.md) describes thresholds and limitations.
 
 ## What needs evidence next
 
-1. Publish a holdout configuration pinning the merged
-   [v5 attributed-quantity candidate](attributed-quantity-v5.md), evaluator and
-   validation receipt, then make the protocol's single joint holdout comparison.
-   V1–v4 holdouts are exposed; v5 remains unscored at this checkpoint. Do not change
-   the candidate from its future holdout failures.
+1. Future answerability candidates require a new frozen holdout. The fixed
+   [v5 attributed-quantity candidate](attributed-quantity-v5.md) changed no held-out
+   decisions and remains offline. V2–v5 holdouts are exposed.
    The [pair-omission diagnostic](passage-coverage-v5.md#pair-omission-sensitivity--november-22-2026)
    did not preserve the whole-query probe’s validation gain; neither coverage
    variant is promoted. Correct-document ranking alone is not passage support.
@@ -236,7 +234,7 @@ zero-overlap supported requests before interpreting its modest whole-query gain.
 The [sentence-local v5 follow-up](sentence-coverage-v5.md) finds no threshold that
 reduces unsupported validation answers while preserving both supported metrics.
 It retains per-unit evidence and all selection boundaries; no runtime candidate
-is adopted and the v5 holdout remains unscored.
+was adopted at that checkpoint. The subsequent [fixed quantity candidate holdout](attributed-quantity-v5.md) changed no decisions.
 
 [Passage inspection and the validation trace](inspecting-passages.md) distinguish
 the evidence cited by the answer from other returned passages a reviewer can open.

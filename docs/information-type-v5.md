@@ -68,7 +68,7 @@ from the retained response; the future evaluator must verify corpus/code hashes
 and retain text. It does not prove that generated prose is faithful to those spans.
 The validation-only baseline runner and one fixed
 [attributed-quantity candidate](attributed-quantity-v5.md) are implemented.
-Holdout inference remains unscored.
+The [single joint holdout score](attributed-quantity-v5.md) is now recorded; v5 is exposed.
 
 ## Preregistered comparison
 
@@ -154,4 +154,4 @@ scoring on this authored suite, not real-world error prevalence.
 The checked-in receipt preserves this observation beyond CI artifact expiry. New
 runs write new files; do not replace it silently or treat repeated validation runs
 as independent evidence. The fixed attributed-quantity follow-up keeps the existing
-ranking and publishes its validation decisions separately before any holdout score.
+ranking and published its validation decisions before the [single joint score](attributed-quantity-v5.md).

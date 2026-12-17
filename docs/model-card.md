@@ -168,12 +168,12 @@ A [validation pair-omission diagnostic](passage-coverage-v5.md#pair-omission-sen
 finds the whole-query threshold gain does not persist when each pair is omitted
 from selection: 9/10 expected-document answers remain and 6/10 unsupported requests
 are answered. This is reused validation sensitivity, not independent quality evidence;
-no candidate is promoted and the v5 holdout remains unscored.
+no candidate was promoted at that checkpoint.
 
 The [sentence-local v5 follow-up](sentence-coverage-v5.md) finds no threshold that
 reduces unsupported validation answers while preserving both supported metrics.
 It retains per-unit evidence and all selection boundaries; no runtime candidate
-is adopted and the v5 holdout remains unscored.
+was adopted at that checkpoint.
 
 [Passage inspection and the validation trace](inspecting-passages.md) distinguish
 the evidence cited by the answer from other returned passages a reviewer can open.
@@ -191,5 +191,8 @@ A later [attributed-quantity candidate](attributed-quantity-v5.md) also requires
 the named component, timeout modifier and an applicable configuration relation.
 On v5 validation it reduced unsupported answers from 6/10 to 4/10 while preserving
 10/10 expected-document answers and 6/10 cited-span coverage. No supported validation
-case exercised the new rule, the holdout remains unscored, and runtime behavior is
-unchanged.
+case exercised the new rule. The single held-out comparison then changed no
+decisions: 10/10 expected-document answers, 6/10 cited-span coverage, 5/10
+unsupported answers and 3/10 fully correct pairs for both policies. The rule
+recognized no quantity target in that holdout. The candidate was rejected; v5
+is exposed and runtime behavior is unchanged.
