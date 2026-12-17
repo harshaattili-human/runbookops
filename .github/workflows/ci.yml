@@ -68,6 +68,14 @@ jobs:
           path: passage-coverage-probe-v5.json
           retention-days: 30
           if-no-files-found: error
+      - name: Reproduce the attributed-quantity candidate on validation only
+        run: python -m runbookops.quantity_candidate_v5 --split validation --output attributed-quantity-validation-v5.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: attributed-quantity-validation-v5
+          path: attributed-quantity-validation-v5.json
+          retention-days: 30
+          if-no-files-found: error
       - name: Reproduce the v3 validation candidate
         run: python -m runbookops.information_answerability --split validation
       - name: Evaluate the v4 validation candidate without holdout access

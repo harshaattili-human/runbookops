@@ -186,3 +186,10 @@ On a [separate diagnostic with the question fixed](quantity-challenge.md), the s
 rule accepted a supplied passage with the right units but the wrong setting. It
 made both decisions correctly in 1/8 authored pairs. This experiment bypassed
 retrieval; it changes neither runtime policy nor the status of the v5 holdout.
+
+A later [attributed-quantity candidate](attributed-quantity-v5.md) also requires
+the named component, timeout modifier and an applicable configuration relation.
+On v5 validation it reduced unsupported answers from 6/10 to 4/10 while preserving
+10/10 expected-document answers and 6/10 cited-span coverage. No supported validation
+case exercised the new rule, the holdout remains unscored, and runtime behavior is
+unchanged.

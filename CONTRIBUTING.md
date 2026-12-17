@@ -64,3 +64,9 @@ Keep exploratory work on a branch until it is ready to reproduce from the defaul
 The v4 holdout is also exposed after its single joint score. Its evaluator is an
 explicit regression command, excluded from CI. Do not change the candidate or
 labels using v4 holdout outcomes.
+
+The v5 holdout remains unscored. CI may reproduce the attributed-quantity candidate
+on validation, but must not pass `--allow-holdout`. Before the one permitted joint
+holdout score, publish a configuration that pins the merged candidate, evaluator and
+validation receipt. Preserve that first score and use a new frozen holdout for later
+rule changes.
