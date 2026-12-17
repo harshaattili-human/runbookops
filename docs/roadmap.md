@@ -16,7 +16,10 @@ new dependency or framework without a measured need.
    inspection at three widths; see [browser checks](browser-checks.md).
 3. Compare sparse retrieval against an optional local sentence embedding baseline;
    measure quality and runtime on a separately authored holdout.
-4. Separate API reliability from access-control incidents and document taxonomy changes.
+4. Revisit the rejected [API routing taxonomy split](taxonomy-split.md) only after
+   independently authored reliability scenarios and a new frozen evaluation set exist.
+   The first grouped experiment produced 0.000 F1 for the proposed reliability class,
+   so the runtime retains the broader `api-security` label.
 5. Extend the [local sequential rollout tool](local-rollout.md) with traffic draining
    and durable recovery only when a deployment needs them. It now uses explicit
    worker preconditions, stops on partial failures and verifies each exact socket;
