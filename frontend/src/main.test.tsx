@@ -176,6 +176,45 @@ async function analyzeSample(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('button', { name: /Database connection pool exhaustion/ });
 }
 
+test.each([200, 409])('editing an incident retires its evidence and pending source (%i)', async (status) => {
+  const api = versionedApi(200);
+  const user = userEvent.setup();
+  render(<App />);
+  const card = await analyzeSample(user);
+  let finish!: (value: Response) => void;
+  api.mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }));
+  await user.click(card);
+  const input = screen.getByRole('textbox', { name: 'Incident description' });
+  await user.clear(input);
+  await user.paste('A different workflow stopped.');
+  await act(async () => {
+    finish(response({ id: 'database-pool', content: sourceContent, content_hash: originalHash }, status));
+  });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.queryByText('Inspect pool wait metrics.')).toBeNull();
+  expect(screen.queryByText('Top model score')).toBeNull();
+  expect(card.isConnected).toBe(false);
+  expect(document.activeElement).toBe(input);
+  expect(api.mock.calls.filter(([path]) => path === '/api/triage')).toHaveLength(1);
+});
+
+test('changing generation mode clears earlier analysis errors and results', async () => {
+  const api = versionedApi(200);
+  const user = userEvent.setup();
+  render(<App />);
+  const toggle = screen.getByRole('checkbox', { name: 'Use configured local LLM' });
+  api.mockResolvedValueOnce(response({}, 503));
+  await user.click(screen.getByRole('button', { name: 'Analyze incident' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('503');
+  await user.click(toggle);
+  expect(screen.queryByRole('alert')).toBeNull();
+  const card = await analyzeSample(user);
+  await user.click(toggle);
+  expect(card.isConnected).toBe(false);
+  expect(screen.getByRole('heading', { name: 'No analysis yet' })).toBeTruthy();
+});
+
 test('opens a cited source with its complete expected hash and restores card focus', async () => {
   const api = versionedApi(200);
   const user = userEvent.setup();

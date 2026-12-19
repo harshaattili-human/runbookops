@@ -173,6 +173,7 @@ test('an external value is withheld despite coverage and ordinary guidance still
   await snapshot(page, info, 'request-target-abstention');
 
   await page.getByRole('checkbox', { name: 'Use configured local LLM' }).uncheck();
+  await expect(page.getByRole('heading', { name: 'No analysis yet' })).toBeVisible();
   await page.getByRole('textbox', { name: 'Incident description' }).fill(
     'Active connections are at the maximum and pending requests keep rising.',
   );
@@ -182,4 +183,11 @@ test('an external value is withheld despite coverage and ordinary guidance still
   expect((await (await recovery).json()).mode).toBe('extractive');
   await expect(page.getByRole('heading', { name: 'Suggested investigation' })).toBeVisible();
   await expect(page.locator('.source-card').first()).toBeVisible();
+  const incident = page.getByRole('textbox', { name: 'Incident description' });
+  await incident.fill('A workflow stopped after a retry.');
+  await expect(incident).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'No analysis yet' })).toBeVisible();
+  await expect(page.locator('.source-card')).toHaveCount(0);
+  await expect(page.getByText('Top model score')).toHaveCount(0);
+  await snapshot(page, info, 'edited-incident');
 });

@@ -11,6 +11,7 @@ import platform
 from .evidence_metrics import evidence_supported_and_answered
 from .information_dataset import ROOT, load_cases, validate_dataset
 from .passage_validation import digest, summarize, verify_response
+from .validation_pins import validation_pins
 
 
 CONFIG = 'data/evaluation/attributed-quantity-candidate-v5.json'
@@ -57,7 +58,8 @@ def evaluate(root: Path = ROOT, *, split: str = 'validation', allow_holdout: boo
     config = json.loads(config_path.read_text(encoding='utf-8'))
     if config.get('schema_version') != 1:
         raise ValueError('Unknown candidate configuration')
-    for name, expected in config['sha256'].items():
+    pins = validation_pins(config['sha256']) if split == 'validation' else config['sha256']
+    for name, expected in pins.items():
         _verified_digest(root / name, expected)
     development = config['development']
     _verified_digest(root / development['fixture'], development['fixture_sha256'])
@@ -87,12 +89,13 @@ def evaluate(root: Path = ROOT, *, split: str = 'validation', allow_holdout: boo
         >= baseline['evidence_supported_and_answered']['numerator'])
     return {
         'suite': f'information-{split}-v5',
-        'status': ('candidate publication; holdout unscored'
+        'status': ('validation regression; holdout previously exposed'
                    if split == 'validation'
                    else 'holdout exposed after first joint score; never tune on these cases'),
         'scored_at_utc': datetime.now(timezone.utc).isoformat(),
         'candidate_config': CONFIG,
         'candidate_config_sha256': digest(config_path),
+        'checked_sha256': pins,
         'evaluator_sha256': digest(Path(__file__)),
         'frozen_inputs_sha256': manifest['sha256'],
         'environment': {

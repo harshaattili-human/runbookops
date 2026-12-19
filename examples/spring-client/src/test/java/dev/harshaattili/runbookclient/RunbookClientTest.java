@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -98,6 +99,43 @@ class RunbookClientTest {
         assertEquals("/api/runbooks/database?expected_hash=" + HASH, target.get());
         json(new ObjectMapper().writeValueAsString(Map.of("id", "database", "content", CONTENT + "changed", "content_hash", HASH)));
         assertThrows(RunbookClient.ClientFailure.class, () -> client.inspect(SOURCE));
+    }
+
+    @Test void inspectsReleaseSlugsAndReconstructsTheIndexedPassage() throws Exception {
+        String content = "# Pool\r\n## Check\u001cFind stalled workers.\u0085Check queue capacity.\u00a0\n\n";
+        String hash = RunbookClient.hash(content);
+        var mapper = new ObjectMapper();
+        for (String slug : new String[]{"db_pool", "a".repeat(82)}) {
+            var source = new RunbookClient.Source(slug + ":1", slug, hash, 2, 5,
+                    "## Check\nFind stalled workers.\nCheck queue capacity.");
+            json(mapper.writeValueAsString(new RunbookClient.TriageResult("abc", "extractive",
+                    "Find stalled workers.", List.of(source.id()), List.of(source),
+                    new RunbookClient.Routing("database", false))));
+            var result = client.triage("Stalled workers and queue capacity");
+            json(mapper.writeValueAsString(Map.of("id", slug, "content", content, "content_hash", hash)));
+            assertEquals(content, client.inspect(result.sources().get(0)).content());
+            assertEquals("/api/runbooks/" + slug + "?expected_hash=" + hash, target.get());
+        }
+    }
+
+    @Test void rejectsUnsafeDocumentNamesBeforeOpeningTheSource() {
+        for (String slug : new String[]{"../db", "db/other", "_db", "db.md", "db%2Fother", "db?next"}) {
+            var source = new RunbookClient.Source("db:1", slug, HASH, 3, 3, SOURCE.text());
+            assertThrows(RunbookClient.ClientFailure.class, () -> client.inspect(source));
+        }
+        assertEquals(0, calls.get());
+    }
+
+    @Test void rejectsMismatchedPassagesEvenWithAValidDocumentHash() throws Exception {
+        json(new ObjectMapper().writeValueAsString(Map.of("id", "database", "content", CONTENT, "content_hash", HASH)));
+        for (var source : new RunbookClient.Source[]{
+                new RunbookClient.Source("database:3", "database", HASH, 3, 3, "Unrelated guidance."),
+                new RunbookClient.Source("database:3", "database", HASH, 1, 1, SOURCE.text()),
+                new RunbookClient.Source("database:3", "database", HASH, 2, 2, ""),
+                // A final newline terminates line 3; it does not create line 4.
+                new RunbookClient.Source("database:3", "database", HASH, 3, 4, SOURCE.text())}) {
+            assertThrows(RunbookClient.ClientFailure.class, () -> client.inspect(source));
+        }
     }
 
     @Test void rejectsHttpErrorsAndRedirectWithoutRetryOrFollowing() {

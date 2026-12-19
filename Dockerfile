@@ -1,4 +1,7 @@
 FROM node:24-alpine AS web
+# Keep the BusyBox subpackages together when the Node image trails Alpine.
+RUN apk add --no-cache --upgrade \
+    'busybox>=1.38.0-r13' 'busybox-binsh>=1.38.0-r13' 'ssl_client>=1.38.0-r13'
 ARG NPM_VERSION=12.2.3
 ARG NPM_TAR_VERSION=7.5.24
 # Pin the package manager, then apply the latest compatible tar 7 patch. npm 12

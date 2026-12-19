@@ -10,6 +10,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -77,7 +78,25 @@ public final class RunbookClient {
         require(document != null && source.document().equals(document.id()) && document.content() != null
                 && source.documentHash().equals(document.contentHash())
                 && source.documentHash().equals(hash(document.content())), "Source version mismatch");
+        verifyPassage(source, document.content());
         return document;
+    }
+
+    private static void verifyPassage(Source source, String content) {
+        // Match the retriever's splitlines(): preserve blank lines but no extra line at EOF.
+        String[] lines = content.split("\\R|[\\x1c-\\x1e]", -1);
+        int count = lines.length - (lines[lines.length - 1].isEmpty() ? 1 : 0);
+        require(source.endLine() <= count, "Source lines outside document");
+        String passage = String.join("\n", Arrays.asList(lines).subList(source.startLine() - 1, source.endLine()));
+        int start = 0, end = passage.length();
+        while (start < end && isIndexWhitespace(passage.charAt(start))) start++;
+        while (end > start && isIndexWhitespace(passage.charAt(end - 1))) end--;
+        require(start < end && passage.substring(start, end).equals(source.text()), "Source passage mismatch");
+    }
+
+    private static boolean isIndexWhitespace(char c) {
+        // Python str.strip() includes nonbreaking spaces and NEXT LINE, unlike Java strip().
+        return Character.isWhitespace(c) || Character.isSpaceChar(c) || c == '\u0085';
     }
 
     private <T> T decode(ClientHttpResponse response, Class<T> type) throws IOException {
@@ -106,7 +125,7 @@ public final class RunbookClient {
 
     private static void validateSource(Source source) {
         require(source != null && source.id() != null && source.document() != null
-                && source.document().matches("[a-z0-9][a-z0-9-]{0,80}")
+                && source.document().matches("[a-z0-9][a-z0-9_-]*")
                 && source.documentHash() != null && source.documentHash().matches("[a-f0-9]{64}")
                 && source.startLine() > 0 && source.endLine() >= source.startLine()
                 && source.text() != null, "Invalid source reference");

@@ -20,6 +20,7 @@ from .retrieval import Retriever
 
 ROOT = Path(os.getenv('RUNBOOKOPS_ROOT', Path(__file__).resolve().parents[2]))
 MAX_PROVIDER_BYTES = 65_536
+MAX_ANSWER_CHARS = 6_000
 GENERATION_DEADLINE_SECONDS = 30.0
 # Shared across service instances in this process; do not queue optional generation.
 _GENERATION_SLOTS = BoundedSemaphore(2)
@@ -241,7 +242,8 @@ class TriageService:
         parsed = decode_provider_json(envelope['message']['content'])
         answer, citations = parsed['answer'], parsed['citations']
         valid_ids = {s['id'] for s in sources}
-        if not isinstance(answer, str) or not 1 <= len(answer.strip()) <= 6000:
+        # Check the exact text callers receive, including surrounding whitespace.
+        if not isinstance(answer, str) or len(answer) > MAX_ANSWER_CHARS or not answer.strip():
             raise ValueError('Invalid answer')
         if not isinstance(citations, list) or not citations or not all(
                 isinstance(c, str) and c in valid_ids for c in citations):

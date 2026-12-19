@@ -11,6 +11,7 @@ import platform
 
 from .information_dataset import ROOT, load_cases, validate_dataset
 from .passage_validation import digest, summarize, verify_response
+from .validation_pins import validation_pins
 
 RECEIPT = 'reports/passage-validation-v5-baseline.json'
 RECEIPT_SHA256 = 'db9098dda34c56370eeab3ac21cfa2c322e4d9d4cf835654102a9cc1225495f4'
@@ -104,7 +105,7 @@ def evaluate_probe(root=ROOT, *, split='validation'):
         raise ValueError('Pinned baseline receipt changed')
     receipt = json.loads((root / RECEIPT).read_text())
     for group in [receipt['baseline']['sha256'], receipt['evaluator_sha256']]:
-        for name, expected in group.items():
+        for name, expected in validation_pins(group).items():
             if digest(root / name) != expected:
                 raise ValueError(f'Pinned code or training data changed: {name}')
     validate_dataset(root, version='v5')

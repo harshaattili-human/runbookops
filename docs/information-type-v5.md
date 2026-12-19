@@ -155,3 +155,19 @@ The checked-in receipt preserves this observation beyond CI artifact expiry. New
 runs write new files; do not replace it silently or treat repeated validation runs
 as independent evidence. The fixed attributed-quantity follow-up keeps the existing
 ranking and published its validation decisions before the [single joint score](attributed-quantity-v5.md).
+
+### Validation after the provider length fix
+
+The publication files still identify the original code. For validation only,
+[`validation_pins.py`](../backend/runbookops/validation_pins.py) maps the exact
+published service and baseline runner hashes to their revised hashes. Other
+files must still match. The baseline receipt now distinguishes
+`published_baseline` from `runtime_sha256`; the quantity runner records its
+checked hashes separately. The pinned historical receipts are unchanged.
+
+Run `python -m pytest -q tests/test_passage_validation.py` to compare both
+current extractive runs with every saved v5 validation case. Request IDs and
+durations vary, and tied classifier terms changed order in a local run, so the
+comparison excludes those display hints. It checks routing decisions and scores,
+answers, evidence, abstentions and candidate decisions. The holdout path still
+requires the original code; this regression makes no new quality claim.

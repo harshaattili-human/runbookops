@@ -11,6 +11,7 @@ import platform
 
 from .evidence_metrics import evidence_supported_and_answered
 from .information_dataset import ROOT, load_cases, validate_dataset
+from .validation_pins import validation_pins
 
 
 def digest(path):
@@ -82,7 +83,8 @@ def evaluate_validation(root=ROOT, *, split='validation'):
     if split != 'validation':
         raise ValueError('This runner supports validation only; holdout inference is unavailable')
     pin = json.loads((root / 'data/evaluation/passage-baseline-code-v5.json').read_text())
-    for name, expected in pin['sha256'].items():
+    runtime = validation_pins(pin['sha256'])
+    for name, expected in runtime.items():
         if digest(root / name) != expected:
             raise ValueError(f'Frozen baseline changed: {name}')
     manifest, _ = validate_dataset(root, version='v5')
@@ -103,9 +105,10 @@ def evaluate_validation(root=ROOT, *, split='validation'):
                      'top_document': top,
                      'expected_top_and_answered': answered and top == case['expected_document'],
                      'evidence_supported_and_answered': evidence})
-    return {'suite': 'information-validation-v5', 'status': 'baseline-only',
+    return {'suite': 'information-validation-v5', 'status': 'extractive baseline regression',
             'created_at': datetime.now(timezone.utc).isoformat(),
-            'baseline': pin, 'frozen_inputs_sha256': manifest['sha256'],
+            'published_baseline': pin, 'runtime_sha256': runtime,
+            'frozen_inputs_sha256': manifest['sha256'],
             'evaluator_sha256': {name: digest(root / name) for name in (
                 'backend/runbookops/passage_validation.py', 'backend/runbookops/evidence_metrics.py',
                 'backend/runbookops/information_dataset.py')},

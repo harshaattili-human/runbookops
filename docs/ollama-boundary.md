@@ -22,9 +22,17 @@ trailing whitespace, but excludes HTTP headers and transfer framing.
 - The envelope must contain boolean `done=true` and `done_reason="stop"`. Missing
   completion metadata, `done=false`, a token-limit stop (`length`) or another reason
   falls back, even if the answer happens to be valid JSON with valid citations.
-- The existing nonempty answer and retrieved-citation checks still apply. Invalid
+- The decoded answer must contain non-whitespace text and fit in 6,000 Unicode
+  code points, including surrounding whitespace. Previously the check measured
+  trimmed text but returned the original. Now 6,000 characters plus a newline
+  cause fallback, not truncation. Accepted text is returned unchanged.
+- Retrieved-citation checks still apply. Invalid
   JSON, excessive nesting, transport errors, redirects and provider error statuses
   also return the original source extract and citations, with a warning.
+
+The provider length fix changes the hash of `service.py`, also used by extractive
+triage. The [v5 validation check](information-type-v5.md#validation-after-the-provider-length-fix)
+compares those responses with the published cases without running a generator.
 
 The response and client contexts close on success and failure. Redirects remain
 disabled and no retry is added. Request callers still cannot choose the provider
