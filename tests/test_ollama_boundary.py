@@ -97,7 +97,7 @@ def assert_fallback(service):
     expected = service.triage(QUERY)
     actual = service.triage(QUERY, use_llm=True)
     assert actual['warning']
-    for field in ('answer', 'citations', 'sources', 'routing', 'answerability', 'mode'):
+    for field in ('answer', 'citations', 'sources', 'routing', 'answerability', 'mode', 'corpus'):
         assert actual[field] == expected[field], field
 
 
@@ -152,12 +152,30 @@ def test_invalid_outer_json_falls_back(service, provider, payload):
 @pytest.mark.parametrize('content', [
     'not-json', 'null', '{"answer": 42, "citations": []}',
     json.dumps({'answer': 'x' * 6001, 'citations': ['kafka-lag:1']}),
+    json.dumps({'answer': ' \t\n', 'citations': ['kafka-lag:1']}),
     '[' * 2000 + '0' + ']' * 2000,
 ])
 def test_invalid_generated_json_falls_back(service, provider, content):
     body = envelope(service, message={'content': content})
     provider[0].append((body, 'fixed', 200, {}))
     assert_fallback(service)
+
+
+@pytest.mark.parametrize('length', [6000, 6001])
+def test_answer_limit_counts_whitespace_and_preserves_valid_text(service, provider, length):
+    source = service.triage(QUERY)['sources'][0]['id']
+    answer = 'é' * (length - 1) + '\n'
+    content = json.dumps({'answer': answer, 'citations': [source]}, ensure_ascii=False)
+    body = envelope(service, message={'content': content})
+    assert len(body) < LIMIT  # Exercise the character limit, not the envelope byte limit.
+    provider[0].append((body, 'fixed', 200, {}))
+    if length == 6001:
+        assert_fallback(service)
+    else:
+        result = service.triage(QUERY, use_llm=True)
+        assert result['mode'] == 'local-llm' and result['warning'] is None
+        assert result['answer'] == answer
+        assert result['citations'] == [source]
 
 
 @pytest.mark.parametrize('case', ['gzip', 'redirect', 'server-error', 'disconnect'])

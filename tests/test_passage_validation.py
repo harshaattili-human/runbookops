@@ -7,9 +7,32 @@ import unittest
 from unittest.mock import patch
 
 from runbookops.passage_validation import evaluate_validation, summarize, verify_response
+from runbookops.quantity_candidate_v5 import evaluate as evaluate_quantity
+from runbookops.validation_pins import validation_pins
 
 
 class PassageValidationTest(unittest.TestCase):
+    def test_current_extractive_validation_matches_published_cases(self):
+        reports = Path(__file__).resolve().parents[1] / 'reports'
+        for runner, name in [(evaluate_validation, 'passage-validation-v5-baseline'),
+                             (evaluate_quantity, 'attributed-quantity-validation-v5')]:
+            original = json.loads((reports / f'{name}.json').read_text())
+            current = runner()
+            self.assertEqual(current['holdout_queries_scored'], 0)
+            for case, saved in zip(current['cases'], original['cases'], strict=True):
+                with self.subTest(report=name, case=case['id']):
+                    for row in (case, saved):
+                        row['response'].pop('request_id')
+                        row['response'].pop('duration_ms')
+                        # Equal-weight classifier terms can swap order across builds.
+                        # Keep the routing decision and scores, not its display hints.
+                        row['response']['routing'].pop('signals')
+                    self.assertEqual(case, saved)
+
+    def test_validation_revision_requires_original_publication_pin(self):
+        with self.assertRaisesRegex(ValueError, 'publication pin'):
+            validation_pins({'backend/runbookops/service.py': '0' * 64})
+
     def fixture(self):
         text = '# Fixture\n## Steps\nRead evidence.\n'
         source = {'id': 'fixture:1', 'document': 'fixture', 'start_line': 2, 'end_line': 3,
