@@ -372,3 +372,15 @@ The lockfile also records Vite's current Rolldown, PostCSS and platform-specific
 optional packages. Local `npm audit --audit-level=high` reported zero entries after
 the update. The gate remains unchanged and hosted build/browser checks must still
 pass; this dated advisory lookup is not a vulnerability-free or reachability claim.
+
+## Frontend builder BusyBox update — December 19, 2026
+
+The [builder scan](https://github.com/harshaattili-human/runbookops/actions/runs/50464915216/job/155712659447)
+at `4357876` stopped the container job before its runtime scan. The Alpine 3.25.1
+image `sha256:4b788a379b3c1edde1c8dc1e756d1d673cf62f38bec0f8c8471d5a4f2e30dd4c`
+contained `busybox`, `busybox-binsh` and `ssl_client` at `1.38.0-r9`.
+Trivy 0.75.0 (database updated 2026-12-19 07:05 UTC) reported CVE-2026-124747
+on each package with a fix at r12, and CVE-2026-38755 with a fix at r13.
+The web stage now requires at least `1.38.0-r13` for all three before npm runs.
+The [original scan](https://github.com/harshaattili-human/runbookops/actions/runs/50464915216/artifacts/17300666982)
+is subject to artifact expiry. The runtime stage and audit policy are unchanged.
