@@ -29,6 +29,9 @@ and 320×640 CSS pixels: 36 executions across nine projects, not 36 distinct wor
   evaluation layout without horizontal page overflow.
 - High-coverage request-target abstention with optional generation selected, its
   explanation and absent source cards, then keyboard recovery to ordinary guidance.
+  Changing the generation setting or editing the incident clears the previous
+  analysis. Component tests also deliver a delayed source response (success or
+  conflict) after an edit and check that it cannot open a dialog or raise an alert.
 - An explicitly injected source HTTP 409, focus retention and successful live
   reanalysis/source recovery after removing the injected response.
 

@@ -150,6 +150,7 @@ export function App() {
   const [page, setPage] = useState<'workbench' | 'library' | 'evaluation'>('workbench');
   const [query, setQuery] = useState(samples[0].text);
   const [overview, setOverview] = useState<Overview | null>(null);
+  const [overviewError, setOverviewError] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -164,7 +165,7 @@ export function App() {
   useEffect(() => {
     request<Overview>('/api/overview')
       .then(setOverview)
-      .catch((e) => setError(e.message));
+      .catch((e) => setOverviewError(e.message));
   }, []);
   useEffect(() => {
     if (!openRunbook || !sourceDialogRef.current) return;
@@ -225,13 +226,16 @@ export function App() {
       if (previousFocus?.isConnected) previousFocus.focus();
     };
   }, [openRunbook]);
-  async function analyze(text = query) {
-    if (busy) return;
+  function clearAnalysis() {
     ++sourceRequest.current;
-    setBusy(true);
     setError('');
     setDocError('');
     setResult(null);
+  }
+  async function analyze(text = query) {
+    if (busy) return;
+    clearAnalysis();
+    setBusy(true);
     try {
       setResult(
         await request<Result>('/api/triage', {
@@ -382,6 +386,11 @@ export function App() {
             </div>
             <span className="version">v0.1</span>
           </div>
+          {overviewError && (
+            <div role="alert" className="alert">
+              Overview unavailable: {overviewError}
+            </div>
+          )}
           {error && (
             <div role="alert" className="alert">
               {error}
@@ -442,7 +451,10 @@ export function App() {
                     <textarea
                       id="incident"
                       value={query}
-                      onChange={(e) => setQuery(e.target.value)}
+                      onChange={(e) => {
+                        clearAnalysis();
+                        setQuery(e.target.value);
+                      }}
                       minLength={8}
                       maxLength={2000}
                       placeholder="What failed? Include the component, error, and recent change."
@@ -455,7 +467,10 @@ export function App() {
                         <input
                           type="checkbox"
                           checked={useLlm}
-                          onChange={(e) => setUseLlm(e.target.checked)}
+                          onChange={(e) => {
+                            clearAnalysis();
+                            setUseLlm(e.target.checked);
+                          }}
                           disabled={busy || recordedDemo}
                         />
                         Use configured local LLM
