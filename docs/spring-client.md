@@ -30,10 +30,17 @@ Do not expose the unauthenticated Python demo publicly.
 - An abstention is a successful API result with no evidence. HTTP errors, malformed
   responses and transport failures throw exceptions instead. The caller decides
   how to report unavailability; no retry or synthetic fallback is added.
-- Source inspection sends `expected_hash`. HTTP 409/404 stay errors. Even on HTTP
-  200, the adapter compares the requested hash, returned hash and SHA-256 of the full
-  returned UTF-8 content. Hash equality identifies a snapshot, not freshness,
-  authenticity or answer entailment.
+- Source names follow the [release filename rules](../backend/runbookops/corpus_release.py)
+  without the `.md` suffix. Underscores and long names work; path separators do not.
+  `inspect(source)` sends `expected_hash`. HTTP 409/404 stay errors. Even on HTTP
+  200, the adapter compares the document ID, requested hash, returned hash and
+  SHA-256 of the full returned UTF-8 content.
+- A matching document can still come with an incorrect excerpt. For each source
+  the caller inspects, the adapter reconstructs the passage from the one-based,
+  inclusive line range using the [retriever's](../backend/runbookops/retrieval.py)
+  line splitting, LF joining and outer whitespace trimming. Empty, out-of-bounds
+  or mismatched passages fail inspection. This checks the excerpt against the
+  selected snapshot, not freshness, authenticity or answer entailment.
 - Each successful JSON response is limited to 128 KiB before parsing, including
   trailing whitespace. Declared excess is rejected before reading; unknown lengths
   read at most cap+1 bytes. A body shorter than its declared length is rejected,
@@ -56,14 +63,15 @@ Empty error responses still preserve their HTTP status. See the
 ## Checks
 
 ```sh
-# Sixteen loopback HTTP/configuration executions; two live cases are explicitly skipped.
+# Loopback HTTP/configuration checks only; the live cases are explicitly skipped.
 mvn -f examples/spring-client/pom.xml verify
 
-# Owns a Uvicorn process, runs all eighteen Java executions, then the executable JAR.
+# Owns a Uvicorn process, runs the full Java suite, then the executable JAR.
 python scripts/check_spring_client.py
 ```
 
-The original seven fixture cases cover request serialization, abstention, Unicode source
+The fixtures cover release names, mismatched passages with valid hashes, Unicode
+line separators, trailing blank lines, request serialization, abstention, Unicode source
 hashes, changed content, HTTP errors/redirects without retry, exact/over-limit fixed
 and chunked replies, malformed/inconsistent/encoded responses, stalled headers/body
 and configuration bounds. Fixtures use synthetic JSON and local sockets. The two
